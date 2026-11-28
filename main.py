@@ -182,6 +182,10 @@ class Game(Base):
         self.is_locked = False
         self.is_manual = False
         
+        # Information
+        self.is_solving = False
+        self.is_scrambling = False
+        
         # Input Logics
         self.is_holding_shift = False
 
@@ -386,11 +390,20 @@ class Game(Base):
                 selected = self.cubie_objects
                 for cubie in selected:
                     rotate.rotate_about_z_axis(object3d=cubie, delta_t=t, clockwise=clockwise)
-    
+
+    def _handle_gui_labels(self):
+        if self.gui.scrambling_label:
+            self.gui.scrambling_label.set_visible(self.is_scrambling)
+        if self.gui.solving_label:
+            self.gui.solving_label.set_visible(self.is_solving)
+
     # ========================
     # Callbacks
     # ========================
     
+    def _serialize(self):
+        print(f"Serialized: {self.rubiks_cube.serialize()}")
+        
     def _scramble(self):
         """
         Replace turn_queue with a sequence of 20 random moves and locks 
@@ -402,15 +415,16 @@ class Game(Base):
         self._feed_moves(sequence)
 
         print("Scramble sequence: ", sequence)
+        
+        self.is_scrambling = True
                 
-    def _serialize(self):
-        print(f"Serialized: {self.rubiks_cube.serialize()}")
-    
     def _solve(self):
         solution_sequence = sequences.generate_solution_sequence(self.rubiks_cube)
         
         print("Solution sequence: ", solution_sequence)
         self._feed_moves(solution_sequence)
+
+        self.is_solving = True
 
     def _undo(self):
         move = self._get_undo_move()
@@ -450,7 +464,11 @@ class Game(Base):
                     self._process_queue()
         else:
             self.is_locked = False
+            self.is_scrambling = False
+            self.is_solving = False
             self.turn_elapsed = 0
+        
+        self._handle_gui_labels()
         
         # self.renderer.render(self.scene, self.camera)
         self.postprocessor.render()
