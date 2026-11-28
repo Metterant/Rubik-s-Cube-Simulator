@@ -38,8 +38,10 @@ class GUIOverlay:
         for button in self.buttons:
             self.scene.add(button)
         
-        # self.label1 = Label(20, self.screen_height - 36, "hello there, this is my text", 18)
-        # self.scene.add(self.label1)
+        self.solving_label = Label(20, self.screen_height - 36, "Solving...", 24)
+        self.scrambling_label = Label(20, self.screen_height - 36, "Scrambling...", 24)
+        self.scene.add(self.solving_label)
+        self.scene.add(self.scrambling_label)
         
         self.dropdown_visible = False
         
