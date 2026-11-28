@@ -9,6 +9,7 @@ class Label(Mesh):
     def __init__(self, pos_x = 0, pos_y = 0, text="label", font_size=28):
         self.pos_x = pos_x
         self.pos_y = pos_y
+        self.is_visible = True
         
         texture = TextTexture(
             text=text,
@@ -33,3 +34,10 @@ class Label(Mesh):
         
         super().__init__(geometry, TextureMaterial(texture))
         self.set_position([pos_x, pos_y, 0.0])
+        
+    def set_visible(self, visible):
+        self.is_visible = visible
+        
+        for descendant in self.descendant_list:
+            if isinstance(descendant, Mesh):
+                descendant.visible = visible
