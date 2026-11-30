@@ -456,12 +456,16 @@ class Game(Base):
             self._check_input()
         
         if self.turn_queue or self.curr_turn:
+            if not self.curr_turn:
+                self._sync_cubies()
+                self._process_queue()
+                
             self.turn_elapsed += self.delta_time
+            
             if self.turn_elapsed >= self.turn_duration / self.turn_speed:
                 self.turn_elapsed = 0
                 self._sync_cubies()
-                if not self.is_manual:
-                    self._process_queue()
+                self._process_queue()
         else:
             self.is_locked = False
             self.is_scrambling = False
