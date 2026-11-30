@@ -8,9 +8,17 @@ Before running the program, please make sure the dependencies are installed. You
 
 From this point, this README will teach you how to use the application.
 
-## How to install dependencies
+## Installation
 
 All depenencies are listed in requirements.txt. Before running the game, you should download them using these commands:
+
+Make sure you have Python 3.13 in your Python Runtimes.
+
+Create virtual enrironment that uses Python 3.13:
+
+```bash
+py -3.13 -m venv .venv
+```
 
 Download to virtual environment (.venv):
 
@@ -21,7 +29,7 @@ pip install -r requirements.txt
 Activate the virtual environment:
 
 ```bash
-.\venv\Scripts\Activate.ps1
+.venv\Scripts\Activate.ps1
 ```
 
 ## How to use the inputs
