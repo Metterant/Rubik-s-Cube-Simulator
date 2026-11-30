@@ -1,5 +1,5 @@
 multipledispatch==1.0.0
-numpy==2.4.6
+numpy==2.5.5
 pygame==2.6.1
 PyOpenGL==3.1.10
 pyrr==0.10.3
