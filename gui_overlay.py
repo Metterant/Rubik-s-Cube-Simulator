@@ -33,6 +33,7 @@ class GUIOverlay:
             bottom=0,
             top=screen_height,
         )
+        self.is_visible = True
         self.buttons: list[Button] = []
 
     def add_button(self, x=0, y=0, width=128, height=32, callback=lambda:(), text="Button", font_size=28, text_offset=(0, 0), add_to_scene=True):
@@ -48,6 +49,9 @@ class GUIOverlay:
         """
         Return True if the input is consumed
         """
+                
+        if not self.is_visible:
+            return False
         
         if input.is_mouse_down(Input.LEFT_CLICK_MOUSE):
             return self.handle_buttons(input)
