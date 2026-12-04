@@ -38,7 +38,7 @@ class SimulatorLevel(Level):
         super().update(delta)
         
         self._handle_gui_labels()
-        self.gui.time_label.set_text(f"Time: {self.time_elapsed}")
+        self.gui.time_label.set_text(f"Time: {self.format_mm_ss_ms(self.time_elapsed)}")
         
     def _handle_gui_labels(self):
         if self.gui.scrambling_label:
