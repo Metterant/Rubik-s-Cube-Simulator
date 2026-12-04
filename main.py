@@ -3,7 +3,6 @@ import OpenGL.GL as GL
 from collections import deque
 from functools import partial
 
-
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
 from py3d.core_ext.object3d import Object3D
@@ -25,13 +24,13 @@ from py3d.material.basic import BasicMaterial
 from py3d.core.matrix import Matrix
 from py3d.extras.postprocessor import Postprocessor
 
-
 import utils.create_objects as create_objects
 import utils.cubies as cubies
 import utils.rotate as rotate
 import utils.sequences as sequences
 
 from gui_overlay import GUIOverlay
+from overlays.game_overlay import GameOverlay
 
 from rubik.rubiks_cube import RubiksCube
 from rubik.cubie_data import CubieData
@@ -39,8 +38,8 @@ from rubik.cubie_data import CubieData
 class Game(Base):
     def initialize(self):
         print("Initializing program...")
-        self.screen_width = 800
-        self.screen_height = 600
+        self.screen_width = 1280
+        self.screen_height = 720
         
         # Post-rendering vignette effect
         default_vs_code = """
@@ -177,10 +176,12 @@ class Game(Base):
         
         # Times
         self.turn_elapsed = 0.0
+        self.timer_time = 0.0
         
         # Configurations
         self.is_locked = False
         self.is_manual = False
+        self.cubie_spacing = 1.02
         
         # Information
         self.is_solving = False
@@ -207,14 +208,14 @@ class Game(Base):
         self.cubie_objects: list[Object3D] = []
         
         for cubie in self.rubiks_cube.cubies:
-            cubie_obj = create_objects.create_cubie(cubie.home_position)
+            cubie_obj = create_objects.create_gray_cubie(cubie.home_position)
             self.cubie_objects.append(cubie_obj)
-            cubies.sync_cubie_mesh(cubie=cubie, object3d=cubie_obj)
+            cubies.sync_cubie_mesh(cubie=cubie, object3d=cubie_obj, spacing=self.cubie_spacing)
             
             self.pitch_pivot.add(cubie_obj)
         
         # UI scene
-        self.gui = GUIOverlay(self.screen_width, self.screen_height)
+        self.gui = GameOverlay(self.screen_width, self.screen_height)
         self.gui.add_button(x=10, y=10, width=100, height=32, callback=self._scramble, text="Scramble")
         self.gui.add_button(x=10, y=50, width=100, height=32, callback=self._solve, text="Solve", text_offset=(12, 0))
         
@@ -326,7 +327,7 @@ class Game(Base):
     
     def _sync_cubies(self):
         for cubie, cubie_obj in zip(self.rubiks_cube.cubies, self.cubie_objects):
-            cubies.sync_cubie_mesh(cubie, cubie_obj)
+            cubies.sync_cubie_mesh(cubie, cubie_obj, self.cubie_spacing)
     
     def _animate_turn(self, move):
         if not move:
@@ -474,6 +475,9 @@ class Game(Base):
         
         self._handle_gui_labels()
         
+        self.timer_time += self.delta_time
+        self.gui.timer_label.set_text(f"Time: {self.timer_time}")
+        
         # self.renderer.render(self.scene, self.camera)
         self.postprocessor.render()
         self.renderer.render(
@@ -484,7 +488,6 @@ class Game(Base):
         )
         # pygame.display.flip() presents the combined result
     
-    
 
 if __name__ == "__main__":
-    Game(screen_size=[800, 600]).run()
+    Game(screen_size=[1280, 720]).run()
