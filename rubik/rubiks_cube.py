@@ -1,4 +1,5 @@
 import numpy as np
+from copy import deepcopy
 
 from .cubie_data import CubieData, PieceType
 from .orientation import Orientation
@@ -145,38 +146,88 @@ class RubiksCube:
         return Orientation((row0, row1, row2))
     
     def is_solved(self, criteria="all") -> bool:
+        serialized = self.serialize()
+        solved = "U" * 9 + "R" * 9 + "F" * 9 + "D" * 9 + "L" * 9 + "B" * 9
+
         if criteria == "all":
-            for cubie in self.cubies:
-                if not cubie.is_solved():
-                    return False
-                
+            return serialized == solved
+
         if criteria == "white_cross":
-            cube_orientation = self.get_cube_orientation()
-            up_direction = cube_orientation * (0, 1, 0)
-            for cubie in self.cubies:
-                if cubie.home_position[1] == 1 and cubie.type == PieceType.EDGE:
-                    expected_position = cube_orientation * cubie.home_position
-                    white_sticker_direction = cubie.orientation * (0, 1, 0)
-                    if cubie.current_position != expected_position or white_sticker_direction != up_direction:
-                        return False
-        
+            cross_facelets = (
+                (1, "U"), (3, "U"), (5, "U"), (7, "U"),
+                (10, "R"), (19, "F"), (37, "L"), (46, "B"),
+            )
+            return all(serialized[index] == face for index, face in cross_facelets)
+
         if criteria == "f2l":
-            for cubie in self.cubies:
-                if cubie.home_position[1] >= 0 and cubie.current_position != self.get_cube_orientation() * cubie.home_position:
-                    return False
-                
+            f2l_indices = (
+                *range(0, 9),
+                *range(9, 15),
+                *range(18, 24),
+                *range(36, 42),
+                *range(45, 51),
+            )
+            return all(serialized[index] == solved[index] for index in f2l_indices)
+
         if criteria == "oll":
             return (
                 self.is_solved("f2l")
-                and self.serialize()[27:36] == "D" * 9
+                and serialized[27:36] == "D" * 9
             )
-                
-        return True
+
+        return False
     
     def serialize(self) -> str:
+        # Cubestring represntation
+        #             |************|
+        #             |*U1**U2**U3*|
+        #             |************|
+        #             |*U4**U5**U6*|
+        #             |************|
+        #             |*U7**U8**U9*|
+        #             |************|
+        # ************|************|************|************
+        # *L1**L2**L3*|*F1**F2**F3*|*R1**R2**R3*|*B1**B2**B3*
+        # ************|************|************|************
+        # *L4**L5**L6*|*F4**F5**F6*|*R4**R5**R6*|*B4**B5**B6*
+        # ************|************|************|************
+        # *L7**L8**L9*|*F7**F8**F9*|*R7**R8**R9*|*B7**B8**B9*
+        # ************|************|************|************
+        #             |************|
+        #             |*D1**D2**D3*|
+        #             |************|
+        #             |*D4**D5**D6*|
+        #             |************|
+        #             |*D7**D8**D9*|
+        #             |************|
+        #
+        # Order: U1, U2, U3, U4, U5, U6, U7, U8, U9, 
+        #        R1, R2, R3, R4, R5, R6, R7, R8, R9, 
+        #        F1, F2, F3, F4, F5, F6, F7, F8, F9, 
+        #        D1, D2, D3, D4, D5, D6, D7, D8, D9, 
+        #        L1, L2, L3, L4, L5, L6, L7, L8, L9, 
+        #        B1, B2, B3, B4, B5, B6, B7, B8, B9
+        
+        
+        # Obtain the inversed rotational matrix of the Rubik's Cube
+        cube_orientation = self.get_cube_orientation()
+        inversed_matrix = np.linalg.inv(np.matrix(cube_orientation.matrix))
+        inversed_orientation = Orientation(
+            ((inversed_matrix[0, 0], inversed_matrix[0, 1], inversed_matrix[0, 2]), 
+             (inversed_matrix[1, 0], inversed_matrix[1, 1], inversed_matrix[1, 2]), 
+             (inversed_matrix[2, 0], inversed_matrix[2, 1], inversed_matrix[2, 2]))
+        )
+
+        rotated = deepcopy(self)
+        
+        # Rotate the cube back to normal orientation
+        for cubie in rotated.cubies:
+            cubie.current_position = inversed_orientation * cubie.current_position  # type: ignore[assignment]
+            cubie.orientation = inversed_orientation * cubie.orientation  # type: ignore[assignment]
+        
         face_order = "URFDLB"
         
-        # Two-way mapping (get face by normal and get normal by face)
+        # Two-way mapping (get normal by face and get face by normal)
         normals = {
             "U": (0, 1, 0),
             "R": (1, 0, 0),
@@ -198,7 +249,7 @@ class RubiksCube:
         }
 
         # Dict for instant access to cubie by position
-        cubie_at = {cubie.current_position: cubie for cubie in self.cubies}
+        cubie_at = {cubie.current_position: cubie for cubie in rotated.cubies}
         result = []
 
         for face in face_order:
