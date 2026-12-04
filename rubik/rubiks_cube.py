@@ -44,18 +44,12 @@ class RubiksCube:
                     
                     zeros = [x, y, z].count(0)
                     
-                    if zeros == 0:    p_type = PieceType.CENTER
+                    if zeros == 0:    p_type = PieceType.CORNER
                     elif zeros == 1:  p_type = PieceType.EDGE
-                    else:             p_type = PieceType.CORNER
+                    else:             p_type = PieceType.CENTER
                     
                     new_cubie = CubieData(p_type, (x, y, z), (x, y, z), Orientation.identity())
                     self.cubies.append(new_cubie)
-    
-    def is_solved(self) -> bool:
-        for cubie in self.cubies:
-            if not cubie.is_solved():
-                return False
-        return True
 
     def _perform_layer_move(
         self,
@@ -149,6 +143,35 @@ class RubiksCube:
         row2 = (r_dir[2], u_dir[2], f_dir[2]) # type: ignore
         
         return Orientation((row0, row1, row2))
+    
+    def is_solved(self, criteria="all") -> bool:
+        if criteria == "all":
+            for cubie in self.cubies:
+                if not cubie.is_solved():
+                    return False
+                
+        if criteria == "white_cross":
+            cube_orientation = self.get_cube_orientation()
+            up_direction = cube_orientation * (0, 1, 0)
+            for cubie in self.cubies:
+                if cubie.home_position[1] == 1 and cubie.type == PieceType.EDGE:
+                    expected_position = cube_orientation * cubie.home_position
+                    white_sticker_direction = cubie.orientation * (0, 1, 0)
+                    if cubie.current_position != expected_position or white_sticker_direction != up_direction:
+                        return False
+        
+        if criteria == "f2l":
+            for cubie in self.cubies:
+                if cubie.home_position[1] >= 0 and cubie.current_position != self.get_cube_orientation() * cubie.home_position:
+                    return False
+                
+        if criteria == "oll":
+            return (
+                self.is_solved("f2l")
+                and self.serialize()[27:36] == "D" * 9
+            )
+                
+        return True
     
     def serialize(self) -> str:
         face_order = "URFDLB"
