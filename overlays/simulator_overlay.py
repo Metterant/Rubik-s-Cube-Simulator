@@ -10,10 +10,10 @@ class SimulatorOverlay(GUIOverlay):
         
         self.solving_label = Label(20, self.screen_height - 64, "Solving...", 24)
         self.scrambling_label = Label(20, self.screen_height - 64, "Scrambling...", 24)
-        self.timer_label = Label(20, self.screen_height - 36, "Time: ", 24)
+        self.time_label = Label(20, self.screen_height - 36, "Time: ", 24)
         self.scene.add(self.solving_label)
         self.scene.add(self.scrambling_label)
-        self.scene.add(self.timer_label)
+        self.scene.add(self.time_label)
         
         self.dropdown_menu = DropdownMenu()
         
