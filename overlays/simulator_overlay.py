@@ -4,7 +4,7 @@ from gui.label import Label
 from gui.button import Button
 from gui.dropdown_menu import DropdownMenu
 
-class GameOverlay(GUIOverlay):
+class SimulatorOverlay(GUIOverlay):
     def __init__(self, screen_width, screen_height) -> None:
         super().__init__(screen_width, screen_height)
         
@@ -26,13 +26,13 @@ class GameOverlay(GUIOverlay):
             text_offset=(9, 0)
         )
         
-        self.speed_label = Label(pos_x=self.screen_width - 410, pos_y=screen_height - 100, text="Turn Speedup: ", font_size=24)
+        self.speed_label = Label(pos_x=self.screen_width - 424, pos_y=screen_height - 100, text="Turn Speedup: ", font_size=24)
 
-        self.quarter_speed_button = self.add_button(x=self.screen_width - 270, y=screen_height - 100, width=64, height=28, text="x0.25", font_size=24, text_offset=(10, 0), add_to_scene=False)
-        self.half_speed_button = self.add_button(x=self.screen_width - 200, y=screen_height - 100, width=64, height=28, text="x0.50", font_size=24, text_offset=(10, 0), add_to_scene=False)
-        self.normal_speed_button = self.add_button(x=self.screen_width - 130, y=screen_height - 100, width=64, height=28, text="x1.00", font_size=24, text_offset=(10, 0), add_to_scene=False)
-        self.double_speed_button = self.add_button(x=self.screen_width - 60, y=screen_height - 100, width=64, height=28, text="x2.00", font_size=24, text_offset=(10, 0), add_to_scene=False)
-        self.serialize_button = self.add_button(x=self.screen_width - 95, y=screen_height - 144, width=100, height=32, text="Serialize", add_to_scene=False)
+        self.quarter_speed_button = self.add_button(x=self.screen_width - 284, y=screen_height - 100, width=64, height=28, text="x0.25", font_size=24, text_offset=(10, 0), add_to_scene=False)
+        self.half_speed_button = self.add_button(x=self.screen_width - 214, y=screen_height - 100, width=64, height=28, text="x0.50", font_size=24, text_offset=(10, 0), add_to_scene=False)
+        self.normal_speed_button = self.add_button(x=self.screen_width - 144, y=screen_height - 100, width=64, height=28, text="x1.00", font_size=24, text_offset=(10, 0), add_to_scene=False)
+        self.double_speed_button = self.add_button(x=self.screen_width - 74, y=screen_height - 100, width=64, height=28, text="x2.00", font_size=24, text_offset=(10, 0), add_to_scene=False)
+        self.serialize_button = self.add_button(x=self.screen_width - 110, y=screen_height - 144, width=100, height=32, text="Serialize", add_to_scene=False)
         
         self.dropdown_menu.button = self.dropdown_button
         self.scene.add(self.dropdown_menu)
