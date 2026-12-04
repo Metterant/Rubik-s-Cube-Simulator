@@ -9,21 +9,23 @@ class Label(Mesh):
     def __init__(self, pos_x = 0, pos_y = 0, text="label", font_size=28):
         self.pos_x = pos_x
         self.pos_y = pos_y
+        self.font_size = font_size
         self.is_visible = True
+        self.text = text
         
-        texture = TextTexture(
+        self.texture = TextTexture(
             text=text,
             font_size=font_size * 2,
             transparent=True,
         )
-        texture.set_properties({
+        self.texture.set_properties({
             "magFilter": GL.GL_LINEAR,
             "minFilter": GL.GL_LINEAR,
         })
         # Reupload data because filters have been changed
-        texture.upload_data()
+        self.texture.upload_data()
     
-        text_width, text_height = texture.surface.get_size() # type: ignore
+        text_width, text_height = self.texture.surface.get_size() # type: ignore
     
         geometry = RectangleGeometry(
             text_width/2, # type: ignore
@@ -32,8 +34,8 @@ class Label(Mesh):
             alignment=(0, 0),
         )
         
-        super().__init__(geometry, TextureMaterial(texture))
-        self.set_position([pos_x, pos_y, 0.0])
+        super().__init__(geometry, TextureMaterial(self.texture))
+        self.translate(pos_x, pos_y, 0.0, False)
         
     def set_visible(self, visible):
         self.is_visible = visible
@@ -41,3 +43,26 @@ class Label(Mesh):
         for descendant in self.descendant_list:
             if isinstance(descendant, Mesh):
                 descendant.visible = visible
+                
+    def set_text(self, text):
+        updated = TextTexture(
+            text=text,
+            font_size=self.font_size * 2,
+            transparent=True,
+        )
+        self.text = text
+        self.texture.surface = updated.surface
+        self.texture.upload_data()
+        
+        text_width, text_height = updated.surface.get_size() #type: ignore
+        width = text_width / 2
+        height = text_height / 2
+
+        position_data = [
+            [0, 0, 0], [width, 0, 0], [width, height, 0],
+            [0, 0, 0], [width, height, 0], [0, height, 0],
+        ]
+
+        position_attribute = self.geometry.attribute_dict["vertexPosition"]
+        position_attribute.data = position_data
+        position_attribute.upload_data()
