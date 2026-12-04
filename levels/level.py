@@ -107,12 +107,15 @@ class Level():
     def update(self, delta):
         self._animate_turn(self.curr_turn, delta)
         
+        gui_consumed = False
         if self.completed_overlay:
             gui_consumed = self.completed_overlay.handle_input(self.input)
             return
-        elif self.escape_overlay:
+        
+        if not gui_consumed and self.escape_overlay:
             gui_consumed = self.escape_overlay.handle_input(self.input)
-        else:
+        
+        if not gui_consumed:
             gui_consumed = self.gui.handle_input(self.input)
         
         if not gui_consumed:
