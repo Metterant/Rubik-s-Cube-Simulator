@@ -3,6 +3,9 @@ from gui_overlay import GUIOverlay
 from typing import Callable
 
 from py3d.core.input import Input
+from py3d.core_ext.mesh import Mesh
+from py3d.geometry.rectangle import RectangleGeometry
+from py3d.material.surface import SurfaceMaterial
 
 class EscapeOverlay(GUIOverlay):
     def __init__(
@@ -13,7 +16,23 @@ class EscapeOverlay(GUIOverlay):
     ) -> None:
         super().__init__(screen_width, screen_height)
 
-        button_width = 260
+        panel_width = min(440, screen_width - 32)
+        panel_height = min(220, screen_height - 32)
+        panel = Mesh(
+            RectangleGeometry(
+                width=panel_width,
+                height=panel_height,
+                alignment=(0.5, 0.5),
+            ),
+            SurfaceMaterial(
+                property_dict={"baseColor": [0.34, 0.19, 0.11]},
+                use_vertex_colors=False,
+            ),
+        )
+        panel.set_position([screen_width / 2, screen_height / 2, -0.5])
+        self.scene.add(panel)
+
+        button_width = min(260, screen_width - 40)
         button_height = 56
         button_x = (screen_width - button_width) // 2
         center_y = screen_height // 2
