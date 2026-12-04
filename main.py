@@ -32,6 +32,7 @@ import utils.sequences as sequences
 from gui_overlay import GUIOverlay
 from levels.level import Level
 from levels.simulator_level import SimulatorLevel
+from levels.white_cross_level import WhiteCrossLevel
 
 from rubik.rubiks_cube import RubiksCube
 from rubik.cubie_data import CubieData
@@ -49,7 +50,7 @@ class Game(Base):
         self.camera.set_position([0, 0, 7])
         self.scene.add(self.camera)
         
-        self.load_level(SimulatorLevel(self.screen_width, self.screen_height, self.input))
+        self.load_level(WhiteCrossLevel(self.screen_width, self.screen_height, self.input))
 
     def reload_postprocessor(self):
                 # Post-rendering vignette effect
@@ -190,7 +191,23 @@ class Game(Base):
                 self.level.gui.camera,
                 clear_color=False, # Keep color buffer
                 clear_depth=True, # Make sure other objects will not block the UI
-            )    
+            )
+            if self.level.escape_overlay and self.level.escape_overlay.is_visible:
+                self.renderer.render(
+                    self.level.escape_overlay.scene,
+                    self.level.escape_overlay.camera,
+                    clear_color=False, # Keep color buffer
+                    clear_depth=True, # Make sure other objects will not block the UI
+                )
+            if self.level.completed_overlay and self.level.completed_overlay.is_visible:
+                self.renderer.render(
+                    self.level.completed_overlay.scene,
+                    self.level.completed_overlay.camera,
+                    clear_color=False, # Keep color buffer
+                    clear_depth=True, # Make sure other objects will not block the UI
+                )
+            
+            
 
 if __name__ == "__main__":
     Game(screen_size=[1280, 720]).run()
