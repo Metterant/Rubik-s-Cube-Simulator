@@ -26,7 +26,11 @@ class Button(Object3D):
         )
         
         self.label = Label(text=text, font_size=font_size)
-        self.label.translate(text_offset[0], text_offset[1], 0, False)
+        label_width = self.label.texture.surface.get_width() / 2  # type: ignore[union-attr]
+        label_height = self.label.texture.surface.get_height() / 2  # type: ignore[union-attr]
+        label_x = (width - label_width) / 2 + text_offset[0]
+        label_y = (height - label_height) / 2 + text_offset[1]
+        self.label.translate(label_x, label_y, 0, False)
         self.background = Mesh(geometry, material)
         
         self.add(self.label)
