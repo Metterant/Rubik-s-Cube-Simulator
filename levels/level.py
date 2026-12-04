@@ -1,9 +1,8 @@
-import os
+import json
 import OpenGL.GL as GL
 from collections import deque
 from functools import partial
-
-os.chdir(os.path.dirname(os.path.abspath(__file__)))
+from pathlib import Path
 
 from py3d.core.input import Input
 from py3d.core_ext.object3d import Object3D
@@ -32,16 +31,19 @@ import utils.sequences as sequences
 
 from gui_overlay import GUIOverlay
 from overlays.level_overlay import LevelOverlay
+from overlays.escape_overlay import EscapeOverlay
+from overlays.completed_overlay import CompletedOverlay
 
 from rubik.rubiks_cube import RubiksCube
 from rubik.cubie_data import CubieData
 
 class Level():
-    def __init__(self, screen_width, screen_height, input: Input) -> None:
+    def __init__(self, screen_width, screen_height, input: Input, name="default_level") -> None:
         self.screen_width = screen_width
         self.screen_height = screen_height
         self.input = input
         self.gui = GUIOverlay(screen_width, screen_height)
+        self.name = name
     
     def start(self):
         self.scene = Scene()
@@ -56,12 +58,15 @@ class Level():
         self.mouse_rotate_multiplier = 0.005
         self.mouse_wheel_zoom_multiplier = 0.4
         self.moves_turned = 0
+        self.final_score = 0
         
         # Times
         self.turn_elapsed = 0.0
-        self.timer_time = 0.0
+        self.time_elapsed = 0.0
+        self.inspection_countdown = 15
         
         # Configurations
+        self.timer_lock = False
         self.is_locked = False
         self.is_manual = False
         self.cubie_spacing = 1.02
@@ -69,9 +74,12 @@ class Level():
         # Information
         self.is_solving = False
         self.is_scrambling = False
+        self.has_turned = False
+        self.is_completed = False
         
         # Input Logics
         self.is_holding_shift = False
+        self.is_holding_ctrl = False
 
         # Turn
         self.turn_queue = deque() # Element structure: (move: str)
@@ -91,19 +99,21 @@ class Level():
         self.cubie_objects: list[Object3D] = []
         
         self.create_rubiks_cube()
-    
-    def create_rubiks_cube(self, preset=dict()):
-        for cubie in self.rubiks_cube.cubies:
-            cubie_obj = create_objects.create_cubie(cubie.home_position)
-            self.cubie_objects.append(cubie_obj)
-            cubies.sync_cubie_mesh(cubie=cubie, object3d=cubie_obj, spacing=self.cubie_spacing)
-            
-            self.pitch_pivot.add(cubie_obj)
+        
+        # UI
+        self.escape_overlay = EscapeOverlay(self.screen_width, self.screen_height)
+        self.completed_overlay = None
 
     def update(self, delta):
         self._animate_turn(self.curr_turn, delta)
         
-        gui_consumed = self.gui.handle_input(self.input)
+        if self.completed_overlay:
+            gui_consumed = self.completed_overlay.handle_input(self.input)
+            return
+        elif self.escape_overlay:
+            gui_consumed = self.escape_overlay.handle_input(self.input)
+        else:
+            gui_consumed = self.gui.handle_input(self.input)
         
         if not gui_consumed:
             self._check_input()
@@ -124,8 +134,36 @@ class Level():
             self.is_scrambling = False
             self.is_solving = False
             self.turn_elapsed = 0
+        
+        if not self.timer_lock:
+            self.time_elapsed += delta
+            
+        self.check_completed()
+        
+    def create_rubiks_cube(self):
+        included_path = Path(__file__).resolve().parents[1] / "data" / "included.json"
+        with included_path.open("r", encoding="utf-8") as file:
+            data = json.load(file)
+        
+        included = dict()
+        
+        if self.name == "white_cross":
+            included = data["white_cross"]
+        elif self.name == "f2l":
+            included = data["f2l"]
+        else:
+            included = data["all"]
+        
+        for cubie in self.rubiks_cube.cubies:
+            if list(cubie.home_position) in included:
+                cubie_obj = create_objects.create_cubie(cubie.home_position)
+            else:
+                cubie_obj = create_objects.create_gray_cubie(cubie.home_position)
                 
-        self.timer_time += delta
+            self.cubie_objects.append(cubie_obj)
+            cubies.sync_cubie_mesh(cubie=cubie, object3d=cubie_obj, spacing=self.cubie_spacing)
+            
+            self.pitch_pivot.add(cubie_obj)
 
     def _rotate_rubiks(self, horizontal_amount, vertical_amount):
         self.yaw_pivot.rotate_y(horizontal_amount)
@@ -145,12 +183,16 @@ class Level():
 
     def _process_queue(self):
         if self.turn_queue:
-            self.moves_turned += 1
             self.curr_turn, add_to_history = self.turn_queue.popleft()
 
             if add_to_history:
                 self._push_stack(self.curr_turn)
 
+            if not self.is_locked: 
+                self.has_turned = True
+                if self.curr_turn[0] not in ('x', 'y', 'z'): # Rotation move is not counted
+                    self.moves_turned += 1
+                
             self.rubiks_cube.consume_move(self.curr_turn)
         else:
             self.curr_turn = ""
@@ -190,19 +232,20 @@ class Level():
         
     def _check_keyboard_input(self):   
         self.is_holding_shift = self.input.is_key_pressed("left shift") or self.input.is_key_pressed("right shift")
+        self.is_holding_ctrl = self.input.is_key_pressed("left ctrl") or self.input.is_key_pressed("right ctrl")
         
         move = ""
         if self.input.is_key_down("f"):
             move = "F"
         if self.input.is_key_down("b"):
             move = "B"
-        if self.input.is_key_down("u") or self.input.is_key_down("up"):
+        if self.input.is_key_down("u") or (not self.is_holding_ctrl and self.input.is_key_down("up")):
             move = "U"
-        if self.input.is_key_down("d") or self.input.is_key_down("down"):
+        if self.input.is_key_down("d") or (not self.is_holding_ctrl and self.input.is_key_down("down")):
             move = "D"
-        if self.input.is_key_down("r") or self.input.is_key_down("right"):
+        if self.input.is_key_down("r") or (not self.is_holding_ctrl and self.input.is_key_down("right")):
             move = "R"
-        if self.input.is_key_down("l") or self.input.is_key_down("left"):
+        if self.input.is_key_down("l") or (not self.is_holding_ctrl and self.input.is_key_down("left")):
             move = "L"
         if self.input.is_key_down("m"):
             move = "M"
@@ -216,6 +259,15 @@ class Level():
             move = "y"
         if self.input.is_key_down("z"):
             move = "z"
+        if self.is_holding_ctrl:
+            if self.input.is_key_down("up"):
+                move = "x"
+            if self.input.is_key_down("down"):
+                move = "x'"
+            if self.input.is_key_down("right"):
+                move = "y'"
+            if self.input.is_key_down("left"):
+                move = "y"
         
         if move and not self.is_locked:
             if self.is_holding_shift: move += "'"
@@ -342,4 +394,44 @@ class Level():
         
         if self.camera_z_range[0] <= curr_z + z_amount <= self.camera_z_range[1]:
             self.camera.translate(0, 0, z_amount)
+            
+    def check_for_solved(self):
+        if self.name == "white_cross":
+            return self.rubiks_cube.is_solved("white_cross")
+
+        if self.name == "f2l":
+            return self.rubiks_cube.is_solved("f2l")
+
+        if self.name == "oll":
+            return self.rubiks_cube.is_solved("oll")
+        
+        if self.name == "all":
+            return self.rubiks_cube.is_solved("all")
+
+        return False
+    
+    def check_completed(self):
+        if self.is_locked:
+            return
+        
+        if not self.is_completed and self.check_for_solved():
+            self.is_completed = True
+            self.completed_overlay = CompletedOverlay(
+                screen_width=self.screen_width, 
+                screen_height=self.screen_height,
+                time=self.time_elapsed,
+                turns=self.moves_turned
+            )
+            self.escape_overlay.is_visible = False
+            self.completed_overlay.is_visible = True
+    
+    def format_mm_ss_ms(self, seconds: float) -> str:
+        # Convert to total milliseconds and round to the nearest integer
+        total_ms = round(seconds * 1000)
+
+        # Extract minutes, seconds, and remaining milliseconds
+        total_seconds, ms = divmod(total_ms, 1000)
+        minutes, secs = divmod(total_seconds, 60)
+
+        return f"{minutes:02d}:{secs:02d}:{ms:03d}"
         
