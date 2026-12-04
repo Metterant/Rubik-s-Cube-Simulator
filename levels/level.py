@@ -261,13 +261,13 @@ class Level():
             move = "z"
         if self.is_holding_ctrl:
             if self.input.is_key_down("up"):
-                move = "x"
-            if self.input.is_key_down("down"):
                 move = "x'"
+            if self.input.is_key_down("down"):
+                move = "x"
             if self.input.is_key_down("right"):
-                move = "y'"
-            if self.input.is_key_down("left"):
                 move = "y"
+            if self.input.is_key_down("left"):
+                move = "y'"
         
         if move and not self.is_locked:
             if self.is_holding_shift: move += "'"
