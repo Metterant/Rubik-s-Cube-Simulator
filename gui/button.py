@@ -26,15 +26,16 @@ class Button(Object3D):
         )
         
         self.label = Label(text=text, font_size=font_size)
-        self.label.set_position((text_offset[0], text_offset[1], 0))
+        self.label.translate(text_offset[0], text_offset[1], 0, False)
         self.background = Mesh(geometry, material)
         
         self.add(self.label)
         self.add(self.background)
-        self.set_position([x, y, 0])
+        self.translate(x, y, 0.0, False)
+
     
     def set_label_position(self, x, y):
-        self.label.set_position([x, y, 0])
+        self.label.translate(x, y, 0, False)
     
     def set_visible(self, visible):
         self.is_visible = visible
