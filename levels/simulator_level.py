@@ -15,7 +15,7 @@ from rubik.cubie_data import CubieData
 from .level import Level
 
 class SimulatorLevel(Level):
-    def __init__(self, screen_width, screen_height, input: Input, name="all") -> None:
+    def __init__(self, screen_width, screen_height, input: Input, name="simulator") -> None:
         super().__init__(screen_width, screen_height, input, name)
     
     def start(self):
@@ -24,9 +24,9 @@ class SimulatorLevel(Level):
         # UI scene
         self.gui = SimulatorOverlay(self.screen_width, self.screen_height)
         self.gui.add_button(x=10, y=10, width=100, height=32, callback=self._scramble, text="Scramble")
-        self.gui.add_button(x=10, y=50, width=100, height=32, callback=self._solve, text="Solve", text_offset=(12, 0))
+        self.gui.add_button(x=10, y=50, width=100, height=32, callback=self._solve, text="Solve")
         
-        self.gui.add_button(x=self.screen_width - 110, y=10, width=100, height=32, callback=self._undo, text="Undo", text_offset=(20, 0))
+        self.gui.add_button(x=self.screen_width - 110, y=10, width=100, height=32, callback=self._undo, text="Undo")
         
         self.gui.quarter_speed_button.callback = partial(self._set_turn_speed, 0.25)
         self.gui.half_speed_button.callback = partial(self._set_turn_speed, 0.5)
