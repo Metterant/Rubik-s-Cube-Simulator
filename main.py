@@ -29,7 +29,7 @@ import utils.cubies as cubies
 import utils.rotate as rotate
 import utils.sequences as sequences
 
-from gui_overlay import GUIOverlay
+from screen import Screen
 from levels.level import Level
 from levels.simulator_level import SimulatorLevel
 from levels.white_cross_level import WhiteCrossLevel
@@ -48,12 +48,12 @@ class Game(Base):
         
         self.renderer = Renderer(clear_color=(0.0, 0.8, 0.8))
         self.scene = Scene()
-        self.level = None
+        self.screen = None
         self.camera = Camera(aspect_ratio=self.screen_width/self.screen_height) # type: ignore
         self.camera.set_position([0, 0, 10])
         self.scene.add(self.camera)
         
-        self.load_level(WhiteCrossLevel(self.screen_width, self.screen_height, self.input))
+        self.load_screen(WhiteCrossLevel(self.screen_width, self.screen_height, self.input))
 
     def reload_postprocessor(self):
         # Post-rendering vignette effect
@@ -175,57 +175,63 @@ class Game(Base):
         self.postprocessor.add_effect(vignette_material)
         self.postprocessor.add_effect(fxaa_material)
 
-    def load_level(self, level: Level):
-        self.level = level
-        self.level.start()
-        self.scene = level.scene
-        self.camera = level.camera
+    def load_screen(self, screen: Screen):
+        self.screen = screen
+        self.screen.start()
+        self.scene = screen.scene
+        self.camera = screen.camera
         
-        self.level.start_again_callback = self.reload_level
+        if isinstance(self.screen, Level):
+            self.screen.start_again_callback = self.reload_screen
         
         self.reload_postprocessor()
 
-    def reload_level(self):
-        if isinstance(self.level, WhiteCrossLevel):
-            self.load_level(WhiteCrossLevel(self.screen_width, self.screen_height, self.input))
-        elif isinstance(self.level, FirstTwoLayersLevel):
-            self.load_level(FirstTwoLayersLevel(self.screen_width, self.screen_height, self.input))
-        elif isinstance(self.level, FirstTwoLayersLevel):
-            self.load_level(OrientationLastLayerLevel(self.screen_width, self.screen_height, self.input))
-        elif isinstance(self.level, OrientationLastLayerLevel):
-            self.load_level(OrientationLastLayerLevel(self.screen_width, self.screen_height, self.input))
-        elif isinstance(self.level, PermutationLastLayerLevel):
-            self.load_level(PermutationLastLayerLevel(self.screen_width, self.screen_height, self.input))
-        elif isinstance(self.level, SimulatorLevel):
-            self.load_level(SimulatorLevel(self.screen_width, self.screen_height, self.input))
+    def reload_screen(self):
+        if isinstance(self.screen, WhiteCrossLevel):
+            self.load_screen(WhiteCrossLevel(self.screen_width, self.screen_height, self.input))
+        elif isinstance(self.screen, FirstTwoLayersLevel):
+            self.load_screen(FirstTwoLayersLevel(self.screen_width, self.screen_height, self.input))
+        elif isinstance(self.screen, FirstTwoLayersLevel):
+            self.load_screen(OrientationLastLayerLevel(self.screen_width, self.screen_height, self.input))
+        elif isinstance(self.screen, OrientationLastLayerLevel):
+            self.load_screen(OrientationLastLayerLevel(self.screen_width, self.screen_height, self.input))
+        elif isinstance(self.screen, PermutationLastLayerLevel):
+            self.load_screen(PermutationLastLayerLevel(self.screen_width, self.screen_height, self.input))
+        elif isinstance(self.screen, SimulatorLevel):
+            self.load_screen(SimulatorLevel(self.screen_width, self.screen_height, self.input))
 
     def update(self):
-        if self.level:
-            self.level.update(self.delta_time)
+        if self.screen:
+            self.screen.update(self.delta_time)
         
         self.postprocessor.render()
         
-        if self.level:
+        if not self.screen:
+            return
+        
+        self.renderer.render(
+            self.screen.gui.scene,
+            self.screen.gui.camera,
+            clear_color=False, # Keep color buffer
+            clear_depth=True, # Make sure other objects will not block the UI
+        )
+        if not isinstance(self.screen, Level):
+            return
+        
+        if self.screen.escape_overlay and self.screen.escape_overlay.is_visible:
             self.renderer.render(
-                self.level.gui.scene,
-                self.level.gui.camera,
+                self.screen.escape_overlay.scene,
+                self.screen.escape_overlay.camera,
                 clear_color=False, # Keep color buffer
                 clear_depth=True, # Make sure other objects will not block the UI
             )
-            if self.level.escape_overlay and self.level.escape_overlay.is_visible:
-                self.renderer.render(
-                    self.level.escape_overlay.scene,
-                    self.level.escape_overlay.camera,
-                    clear_color=False, # Keep color buffer
-                    clear_depth=True, # Make sure other objects will not block the UI
-                )
-            if self.level.completed_overlay and self.level.completed_overlay.is_visible:
-                self.renderer.render(
-                    self.level.completed_overlay.scene,
-                    self.level.completed_overlay.camera,
-                    clear_color=False, # Keep color buffer
-                    clear_depth=True, # Make sure other objects will not block the UI
-                )
+        if self.screen.completed_overlay and self.screen.completed_overlay.is_visible:
+            self.renderer.render(
+                self.screen.completed_overlay.scene,
+                self.screen.completed_overlay.camera,
+                clear_color=False, # Keep color buffer
+                clear_depth=True, # Make sure other objects will not block the UI
+            )
             
             
 
