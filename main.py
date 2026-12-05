@@ -181,7 +181,23 @@ class Game(Base):
         self.scene = level.scene
         self.camera = level.camera
         
+        self.level.start_again_callback = self.reload_level
+        
         self.reload_postprocessor()
+
+    def reload_level(self):
+        if isinstance(self.level, WhiteCrossLevel):
+            self.load_level(WhiteCrossLevel(self.screen_width, self.screen_height, self.input))
+        elif isinstance(self.level, FirstTwoLayersLevel):
+            self.load_level(FirstTwoLayersLevel(self.screen_width, self.screen_height, self.input))
+        elif isinstance(self.level, FirstTwoLayersLevel):
+            self.load_level(OrientationLastLayerLevel(self.screen_width, self.screen_height, self.input))
+        elif isinstance(self.level, OrientationLastLayerLevel):
+            self.load_level(OrientationLastLayerLevel(self.screen_width, self.screen_height, self.input))
+        elif isinstance(self.level, PermutationLastLayerLevel):
+            self.load_level(PermutationLastLayerLevel(self.screen_width, self.screen_height, self.input))
+        elif isinstance(self.level, SimulatorLevel):
+            self.load_level(SimulatorLevel(self.screen_width, self.screen_height, self.input))
 
     def update(self):
         if self.level:
