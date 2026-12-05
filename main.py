@@ -34,6 +34,8 @@ from levels.level import Level
 from levels.simulator_level import SimulatorLevel
 from levels.white_cross_level import WhiteCrossLevel
 from levels.first_two_layers_level import FirstTwoLayersLevel
+from levels.orientation_last_layer_level import OrientationLastLayerLevel
+from levels.permutation_last_layer_level import PermutationLastLayerLevel
 
 from rubik.rubiks_cube import RubiksCube
 from rubik.cubie_data import CubieData
@@ -48,7 +50,7 @@ class Game(Base):
         self.scene = Scene()
         self.level = None
         self.camera = Camera(aspect_ratio=self.screen_width/self.screen_height) # type: ignore
-        self.camera.set_position([0, 0, 7])
+        self.camera.set_position([0, 0, 9])
         self.scene.add(self.camera)
         
         self.load_level(WhiteCrossLevel(self.screen_width, self.screen_height, self.input))
