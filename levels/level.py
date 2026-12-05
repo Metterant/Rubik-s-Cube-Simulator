@@ -34,7 +34,7 @@ class Level():
     def start(self):
         self.scene = Scene()
         self.camera = Camera(aspect_ratio=self.screen_width/self.screen_height) # type: ignore
-        self.camera.set_position([0, 0, 7])
+        self.camera.set_position([0, 0, 9])
         self.scene.add(self.camera)
 
         # Values

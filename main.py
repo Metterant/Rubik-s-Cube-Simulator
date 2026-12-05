@@ -56,7 +56,7 @@ class Game(Base):
         self.load_level(WhiteCrossLevel(self.screen_width, self.screen_height, self.input))
 
     def reload_postprocessor(self):
-                # Post-rendering vignette effect
+        # Post-rendering vignette effect
         default_vs_code = """
         in vec2 vertexPosition;
         in vec2 vertexUV;
@@ -204,6 +204,7 @@ class Game(Base):
             self.level.update(self.delta_time)
         
         self.postprocessor.render()
+        
         if self.level:
             self.renderer.render(
                 self.level.gui.scene,
