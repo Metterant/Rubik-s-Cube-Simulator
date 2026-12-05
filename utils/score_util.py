@@ -39,7 +39,7 @@ class ScoreUtil:
 
         """
         M_avg = 54
-        T_avg = 55
+        T_avg = 85
         match criteria:
             case "white_cross":
                 M_avg = 6
@@ -54,14 +54,15 @@ class ScoreUtil:
                 M_avg = 54
                 T_avg = 85
         
-        final_score = T_avg/time * 3,000 + M_avg/turn_count * 8,000
+        final_score = (T_avg/time * 3_000) + (M_avg/turn_count * 8_000)
         
-        return final_score
+        return int(final_score)
     
     @classmethod
     def get_tier_from_score(cls, score):
         for rank, range in cls.tier_ranges.items():
-            if rank == "S" and score > range: return "S"
-            
-            if range[0] <= score <= range[1]:
+            if rank == "S":
+                if score > range: return "S"
+            elif range[0] <= score <= range[1]:
                 return rank
+            
