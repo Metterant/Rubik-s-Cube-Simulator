@@ -77,5 +77,31 @@ class Label(Mesh):
             position_attribute = self.geometry.attribute_dict["vertexPosition"]
             position_attribute.data = position_data
             position_attribute.upload_data()
+            
+        finally:
+            GL.glDeleteTextures(1, [updated.texture_ref])
+            
+    def set_color(self, color=(0, 0, 0)):
+        self.color = color
+        
+        updated = self._create_text_texture()
+        
+        try:
+            self.texture.surface = updated.surface
+            self.texture.upload_data()
+            
+            text_width, text_height = updated.surface.get_size() #type: ignore
+            width = text_width / 2
+            height = text_height / 2
+
+            position_data = [
+                [0, 0, 0], [width, 0, 0], [width, height, 0],
+                [0, 0, 0], [width, height, 0], [0, height, 0],
+            ]
+
+            position_attribute = self.geometry.attribute_dict["vertexPosition"]
+            position_attribute.data = position_data
+            position_attribute.upload_data()
+            
         finally:
             GL.glDeleteTextures(1, [updated.texture_ref])
