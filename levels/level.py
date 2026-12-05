@@ -74,8 +74,9 @@ class Level():
         # Information
         self.is_solving = False
         self.is_scrambling = False
+        self.is_solved = False
+        self.is_level_completed = False
         self.has_turned = False
-        self.is_completed = False
         
         # Input Logics
         self.is_holding_shift = False
@@ -121,6 +122,10 @@ class Level():
         if not gui_consumed:
             self._check_input()
         
+        self.is_solved = self.check_is_solved()
+        if not self.is_locked and self.is_solved and not self.is_level_completed and not self.curr_turn:
+            self.level_complete()
+        
         if self.turn_queue or self.curr_turn:
             if not self.curr_turn:
                 self._sync_cubies()
@@ -140,9 +145,7 @@ class Level():
         
         if not self.timer_lock:
             self.time_elapsed += delta
-            
-        self.check_completed()
-        
+                
     def create_rubiks_cube(self):
         included_path = Path(__file__).resolve().parents[1] / "data" / "included.json"
         with included_path.open("r", encoding="utf-8") as file:
@@ -398,7 +401,7 @@ class Level():
         if self.camera_z_range[0] <= curr_z + z_amount <= self.camera_z_range[1]:
             self.camera.translate(0, 0, z_amount)
             
-    def check_for_solved(self):
+    def check_is_solved(self):
         if self.name == "white_cross":
             return self.rubiks_cube.is_solved("white_cross")
 
@@ -408,25 +411,24 @@ class Level():
         if self.name == "oll":
             return self.rubiks_cube.is_solved("oll")
         
-        if self.name == "all":
-            return self.rubiks_cube.is_solved("all")
+        if self.name == "pll":
+            return self.rubiks_cube.is_solved("pll")
 
         return False
     
-    def check_completed(self):
-        if self.is_locked:
-            return
+    def level_complete(self):
+        self.turn_queue.clear()
         
-        if not self.is_completed and self.check_for_solved():
-            self.is_completed = True
-            self.completed_overlay = CompletedOverlay(
-                screen_width=self.screen_width, 
-                screen_height=self.screen_height,
-                time=self.time_elapsed,
-                turns=self.moves_turned
-            )
-            self.escape_overlay.is_visible = False
-            self.completed_overlay.is_visible = True
+        self.is_level_completed = True
+        self.is_locked = True
+        self.completed_overlay = CompletedOverlay(
+            screen_width=self.screen_width, 
+            screen_height=self.screen_height,
+            time=self.time_elapsed,
+            turns=self.moves_turned
+        )
+        self.escape_overlay.is_visible = False
+        self.completed_overlay.is_visible = True
     
     def format_mm_ss_ms(self, seconds: float) -> str:
         # Convert to total milliseconds and round to the nearest integer
