@@ -15,6 +15,10 @@ from rubik.cubie_data import CubieData
 from .level import Level
 
 class SimulatorLevel(Level):
+    """
+    The Level of Simulator
+    """
+    
     def __init__(self, screen_width, screen_height, input: Input, name="simulator") -> None:
         super().__init__(screen_width, screen_height, input, name)
     
