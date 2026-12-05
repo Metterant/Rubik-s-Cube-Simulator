@@ -17,6 +17,7 @@ class CompletedOverlay(GUIOverlay):
 		turns: int,
 		score= 0,
 		rank="NA",
+		is_new_record=False,
 		on_start_again: Callable[[], None] | None = None,
 		on_back_to_menu: Callable[[], None] | None = None,
 	) -> None:
@@ -78,7 +79,12 @@ class CompletedOverlay(GUIOverlay):
 		self._add_centered_label("LEVEL COMPLETE", center_y + 127, 36)
 		self._add_centered_label(f"TIME: {time:.2f} seconds", center_y + 73, 26)
 		self._add_centered_label(f"TURNS: {turns}", center_y + 37, 26)
-		self.score_label = self._add_centered_label(f"SCORE: {int(score)}", center_y + 1, 26)
+
+		score_text = f"SCORE: {int(score)}"
+		if is_new_record:
+			score_text += " (New Record!)"
+   
+		self.score_label = self._add_centered_label(score_text, center_y + 1, 26)
 		self.rank_label = self._add_centered_label(f"{rank} RANK", center_y - 35, 26)
 
 		if rank == "S":
@@ -101,7 +107,7 @@ class CompletedOverlay(GUIOverlay):
 			width=button_width,
 			height=button_height,
 			callback=self.start_again,
-			text="START AGAIN",
+			text="Start Again",
 		)
 		self.add_button(
 			x=button_x,
@@ -109,7 +115,7 @@ class CompletedOverlay(GUIOverlay):
 			width=button_width,
 			height=button_height,
 			callback=self.back_to_main_menu,
-			text="BACK TO MAIN MENU",
+			text="Back to Main Menu",
 		)
 
 	def _add_centered_label(self, text: str, y: int, font_size: int):
