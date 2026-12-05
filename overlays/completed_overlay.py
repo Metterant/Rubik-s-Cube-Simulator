@@ -75,11 +75,11 @@ class CompletedOverlay(GUIOverlay):
 		self.scene.add(panel)
 
 		center_y = screen_height // 2
-		self._add_centered_label("LEVEL COMPLETE", center_y + 112, 36)
-		self._add_centered_label(f"TIME: {time:.2f} seconds", center_y + 58, 26)
-		self._add_centered_label(f"TURNS: {turns}", center_y + 22, 26)
-		self.score_label = self._add_centered_label(f"SCORE: {int(score)}", center_y - 14, 26)
-		self.rank_label = self._add_centered_label(f"{rank} RANK", center_y - 50, 26)
+		self._add_centered_label("LEVEL COMPLETE", center_y + 127, 36)
+		self._add_centered_label(f"TIME: {time:.2f} seconds", center_y + 73, 26)
+		self._add_centered_label(f"TURNS: {turns}", center_y + 37, 26)
+		self.score_label = self._add_centered_label(f"SCORE: {int(score)}", center_y + 1, 26)
+		self.rank_label = self._add_centered_label(f"{rank} RANK", center_y - 35, 26)
 
 		if rank == "S":
 			self.rank_label.set_color(color=(255, 93, 93))
@@ -97,7 +97,7 @@ class CompletedOverlay(GUIOverlay):
 		button_height = 48
 		self.add_button(
 			x=button_x,
-			y=center_y - 118,
+			y=center_y - 103,
 			width=button_width,
 			height=button_height,
 			callback=self.start_again,
@@ -105,7 +105,7 @@ class CompletedOverlay(GUIOverlay):
 		)
 		self.add_button(
 			x=button_x,
-			y=center_y - 178,
+			y=center_y - 163,
 			width=button_width,
 			height=button_height,
 			callback=self.back_to_main_menu,
