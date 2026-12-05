@@ -54,7 +54,6 @@ class Level():
         # Configurations
         self.timer_lock = False
         self.is_locked = False
-        self.is_manual = False
         self.cubie_spacing = 1.02
         
         # Information
@@ -85,7 +84,7 @@ class Level():
         self.rubiks_cube = RubiksCube()
         self.cubie_objects: list[Object3D] = []
         
-        self.create_rubiks_cube()
+        self._create_rubiks_cube()
         
         # Callbacks
         self.start_again_callback = lambda : None
@@ -140,7 +139,7 @@ class Level():
         if not self.timer_lock:
             self.time_elapsed += delta
                 
-    def create_rubiks_cube(self):
+    def _create_rubiks_cube(self):
         included_path = Path(__file__).resolve().parents[1] / "data" / "included.json"
         with included_path.open("r", encoding="utf-8") as file:
             data = json.load(file)
@@ -382,12 +381,10 @@ class Level():
         self.turn_speed = speed
         print(f"Set speed to x{speed}")
 
-    def _set_manual_turn(self):
-        self.is_manual = not self.is_manual
-
-    def _manual_turn(self):
-        if self.is_manual:
-            self._process_queue()
+    def _save_score(self):
+        # Data validation before saving        
+        if self.final_score > 0 and self.name in ("white_cross", "f2l", "oll", "pll"):
+            ScoreUtil.save_score(self.name, self.final_score)
 
     def translate_camera_z(self, z_amount=0.0):
         curr_z = self.camera.local_position[2]
@@ -414,6 +411,14 @@ class Level():
         self.turn_queue.clear()
         
         self.final_score = ScoreUtil.calculate_final_score(self.time_elapsed, self.moves_turned, self.name)
+        
+        record = ScoreUtil.ensure_scores_file().get(self.name, {"score": 0, "rank": "NA"}).get("score", 0)
+        
+        is_new_record = False
+        if self.final_score > record:
+            is_new_record = True
+            self._save_score()
+        
         rank = ScoreUtil.get_tier_from_score(self.final_score) or "NA"
         
         self.is_level_completed = True
@@ -425,6 +430,7 @@ class Level():
             turns=self.moves_turned,
             score=self.final_score,
             rank=rank,
+            is_new_record=is_new_record,
             on_start_again=lambda: self.start_again_callback(),
             on_back_to_menu=lambda: self.back_to_main_menu_callback()
         )
