@@ -50,7 +50,7 @@ class Game(Base):
         self.scene = Scene()
         self.level = None
         self.camera = Camera(aspect_ratio=self.screen_width/self.screen_height) # type: ignore
-        self.camera.set_position([0, 0, 9])
+        self.camera.set_position([0, 0, 10])
         self.scene.add(self.camera)
         
         self.load_level(WhiteCrossLevel(self.screen_width, self.screen_height, self.input))
