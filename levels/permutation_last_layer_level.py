@@ -16,7 +16,7 @@ class PermutationLastLayerLevel(Level):
     The Level of Permutation of the Last Layer
     """
     
-    def __init__(self, screen_width, screen_height, input: Input, name="oll") -> None:
+    def __init__(self, screen_width, screen_height, input: Input, name="pll") -> None:
         super().__init__(screen_width, screen_height, input, name)
         
     def start(self):
