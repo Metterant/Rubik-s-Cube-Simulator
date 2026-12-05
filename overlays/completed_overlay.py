@@ -1,7 +1,7 @@
 from typing import Callable
 
 from gui.label import Label
-from gui_overlay import GUIOverlay
+from overlays.gui_overlay import GUIOverlay
 from py3d.core_ext.mesh import Mesh
 from py3d.geometry.rectangle import RectangleGeometry
 from py3d.material.material import Material

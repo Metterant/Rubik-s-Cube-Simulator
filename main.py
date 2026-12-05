@@ -29,7 +29,9 @@ import utils.cubies as cubies
 import utils.rotate as rotate
 import utils.sequences as sequences
 
-from screen import Screen
+from screens.screen import Screen
+from screens.main_menu_screen import MainMenuScreen
+
 from levels.level import Level
 from levels.simulator_level import SimulatorLevel
 from levels.white_cross_level import WhiteCrossLevel
@@ -186,6 +188,9 @@ class Game(Base):
         
         self.reload_postprocessor()
 
+    def load_main_screen(self):
+        self.load_screen(MainMenuScreen(self.screen_width, self.screen_height, self.input))
+    
     def reload_screen(self):
         if isinstance(self.screen, WhiteCrossLevel):
             self.load_screen(WhiteCrossLevel(self.screen_width, self.screen_height, self.input))

@@ -1,4 +1,4 @@
-from gui_overlay import GUIOverlay
+from overlays.gui_overlay import GUIOverlay
 
 from typing import Callable
 

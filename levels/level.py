@@ -9,7 +9,7 @@ from py3d.core_ext.camera import Camera
 from py3d.core_ext.scene import Scene
 from py3d.core.matrix import Matrix
 
-from screen import Screen
+from screens.screen import Screen
 
 import utils.create_objects as create_objects
 import utils.cubies as cubies
@@ -17,7 +17,7 @@ import utils.rotate as rotate
 import utils.sequences as sequences
 from utils.score_util import ScoreUtil
 
-from gui_overlay import GUIOverlay
+from overlays.gui_overlay import GUIOverlay
 from overlays.level_overlay import LevelOverlay
 from overlays.escape_overlay import EscapeOverlay
 from overlays.completed_overlay import CompletedOverlay
