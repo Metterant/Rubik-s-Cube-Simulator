@@ -25,7 +25,7 @@ class EscapeOverlay(GUIOverlay):
                 alignment=(0.5, 0.5),
             ),
             SurfaceMaterial(
-                property_dict={"baseColor": [0.34, 0.19, 0.11]},
+                property_dict={"baseColor": [0x35/255, 0x3A/255, 0x47/255]}, #353A47
                 use_vertex_colors=False,
             ),
         )

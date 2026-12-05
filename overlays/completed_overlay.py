@@ -65,7 +65,7 @@ class CompletedOverlay(GUIOverlay):
 				alignment=(0.5, 0.5),
 			),
 			SurfaceMaterial(
-				property_dict={"baseColor": [0.34, 0.19, 0.11]},
+				property_dict={"baseColor": [0x35/255, 0x3A/255, 0x47/255]}, #353A47
 				use_vertex_colors=False,
 			),
 		)
@@ -99,7 +99,7 @@ class CompletedOverlay(GUIOverlay):
 		)
 
 	def _add_centered_label(self, text: str, y: int, font_size: int) -> None:
-		label = Label(text=text, font_size=font_size)
+		label = Label(text=text, font_size=font_size, color=(255, 255, 255))
 		label_width = label.texture.surface.get_width() / 2  # type: ignore[union-attr]
 		label.translate((self.screen_width - label_width) / 2, y, 0, False)
 		self.scene.add(label)
