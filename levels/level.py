@@ -9,6 +9,8 @@ from py3d.core_ext.camera import Camera
 from py3d.core_ext.scene import Scene
 from py3d.core.matrix import Matrix
 
+from screen import Screen
+
 import utils.create_objects as create_objects
 import utils.cubies as cubies
 import utils.rotate as rotate
@@ -23,19 +25,12 @@ from overlays.completed_overlay import CompletedOverlay
 from rubik.rubiks_cube import RubiksCube
 from rubik.cubie_data import CubieData
 
-class Level():
+class Level(Screen):
     def __init__(self, screen_width, screen_height, input: Input, name="default_level") -> None:
-        self.screen_width = screen_width
-        self.screen_height = screen_height
-        self.input = input
-        self.gui = GUIOverlay(screen_width, screen_height)
-        self.name = name
+        super().__init__(screen_width, screen_height, input, name)
     
     def start(self):
-        self.scene = Scene()
-        self.camera = Camera(aspect_ratio=self.screen_width/self.screen_height) # type: ignore
-        self.camera.set_position([0, 0, 9])
-        self.scene.add(self.camera)
+        super().start()
 
         # Values
         self.camera_z_range = [5, 14]
@@ -99,6 +94,8 @@ class Level():
         self.completed_overlay = None
 
     def update(self, delta):
+        super().update(delta)
+        
         self._animate_turn(self.curr_turn, delta)
         
         gui_consumed = False
