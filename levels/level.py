@@ -1,28 +1,13 @@
 import json
 import OpenGL.GL as GL
 from collections import deque
-from functools import partial
 from pathlib import Path
 
 from py3d.core.input import Input
 from py3d.core_ext.object3d import Object3D
-from py3d.geometry.box import BoxGeometry
-from py3d.material.surface import SurfaceMaterial
-from py3d.material.material import Material
-from py3d.core.base import Base
 from py3d.core_ext.camera import Camera
-from py3d.core_ext.mesh import Mesh
-from py3d.core_ext.renderer import Renderer
 from py3d.core_ext.scene import Scene
-from py3d.core_ext.texture import Texture
-from py3d.geometry.rectangle import RectangleGeometry
-from py3d.geometry.sphere import SphereGeometry
-from py3d.material.texture import TextureMaterial
-from py3d.extras.movement_rig import MovementRig
-from py3d.extras.text_texture import TextTexture
-from py3d.material.basic import BasicMaterial
 from py3d.core.matrix import Matrix
-from py3d.extras.postprocessor import Postprocessor
 
 import utils.create_objects as create_objects
 import utils.cubies as cubies
@@ -102,15 +87,23 @@ class Level():
         
         self.create_rubiks_cube()
         
+        # Callbacks
+        self.start_again_callback = lambda : None
+        self.back_to_main_menu_callback = lambda : None
+
         # UI
-        self.escape_overlay = EscapeOverlay(self.screen_width, self.screen_height)
+        self.escape_overlay = EscapeOverlay(
+            self.screen_width,
+            self.screen_height,
+            on_start_again=lambda: self.start_again_callback(),
+        )
         self.completed_overlay = None
 
     def update(self, delta):
         self._animate_turn(self.curr_turn, delta)
         
         gui_consumed = False
-        if self.completed_overlay:
+        if self.completed_overlay and self.completed_overlay.is_visible:
             gui_consumed = self.completed_overlay.handle_input(self.input)
             return
         
@@ -431,7 +424,9 @@ class Level():
             time=self.time_elapsed,
             turns=self.moves_turned,
             score=self.final_score,
-            rank=rank
+            rank=rank,
+            on_start_again=lambda: self.start_again_callback(),
+            on_back_to_menu=lambda: self.back_to_main_menu_callback()
         )
         self.escape_overlay.is_visible = False
         self.completed_overlay.is_visible = True
