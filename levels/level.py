@@ -430,7 +430,11 @@ class Level():
         self.escape_overlay.is_visible = False
         self.completed_overlay.is_visible = True
     
-    def format_mm_ss_ms(self, seconds: float) -> str:
+    ############################
+    # UTILS
+    ############################
+    
+    def _format_mm_ss_ms(self, seconds: float) -> str:
         # Convert to total milliseconds and round to the nearest integer
         total_ms = round(seconds * 1000)
 
@@ -439,4 +443,3 @@ class Level():
         minutes, secs = divmod(total_seconds, 60)
 
         return f"{minutes:02d}:{secs:02d}:{ms:03d}"
-        
