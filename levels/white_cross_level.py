@@ -12,6 +12,10 @@ from rubik.cubie_data import CubieData
 from .level import Level
 
 class WhiteCrossLevel(Level):
+    """
+    The Level of White Cross
+    """
+    
     def __init__(self, screen_width, screen_height, input: Input, name="white_cross") -> None:
         super().__init__(screen_width, screen_height, input, name)
         
