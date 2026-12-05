@@ -15,6 +15,8 @@ class CompletedOverlay(GUIOverlay):
 		screen_height: int,
 		time: float,
 		turns: int,
+		score= 0,
+		rank="NA",
 		on_start_again: Callable[[], None] | None = None,
 		on_back_to_menu: Callable[[], None] | None = None,
 	) -> None:
@@ -56,8 +58,8 @@ class CompletedOverlay(GUIOverlay):
 		backdrop.set_position([0, 0, -0.9])
 		self.scene.add(backdrop)
 
-		panel_width = min(540, screen_width - 32)
-		panel_height = min(380, screen_height - 32)
+		panel_width = min(560, screen_width - 32)
+		panel_height = min(440, screen_height - 32)
 		panel = Mesh(
 			RectangleGeometry(
 				width=panel_width,
@@ -76,14 +78,26 @@ class CompletedOverlay(GUIOverlay):
 		self._add_centered_label("LEVEL COMPLETE", center_y + 112, 36)
 		self._add_centered_label(f"TIME: {time:.2f} seconds", center_y + 58, 26)
 		self._add_centered_label(f"TURNS: {turns}", center_y + 22, 26)
-		self._add_centered_label("SCORE: --", center_y - 14, 26)
+		self.score_label = self._add_centered_label(f"SCORE: {int(score)}", center_y - 14, 26)
+		self.rank_label = self._add_centered_label(f"{rank} RANK", center_y - 50, 26)
+
+		if rank == "S":
+			self.rank_label.set_color(color=(255, 93, 93))
+		if rank == "A":
+			self.rank_label.set_color(color=(255, 154, 61))
+		if rank == "B":
+			self.rank_label.set_color(color=(255, 210, 61))
+		if rank == "C":
+			self.rank_label.set_color(color=(95, 214, 107))
+		if rank == "D":
+			self.rank_label.set_color(color=(67, 197, 224))
 
 		button_width = min(320, screen_width - 40)
 		button_x = (screen_width - button_width) // 2
 		button_height = 48
 		self.add_button(
 			x=button_x,
-			y=center_y - 82,
+			y=center_y - 118,
 			width=button_width,
 			height=button_height,
 			callback=self.start_again,
@@ -91,18 +105,20 @@ class CompletedOverlay(GUIOverlay):
 		)
 		self.add_button(
 			x=button_x,
-			y=center_y - 142,
+			y=center_y - 178,
 			width=button_width,
 			height=button_height,
 			callback=self.back_to_main_menu,
 			text="BACK TO MAIN MENU",
 		)
 
-	def _add_centered_label(self, text: str, y: int, font_size: int) -> None:
+	def _add_centered_label(self, text: str, y: int, font_size: int):
 		label = Label(text=text, font_size=font_size, color=(255, 255, 255))
 		label_width = label.texture.surface.get_width() / 2  # type: ignore[union-attr]
 		label.translate((self.screen_width - label_width) / 2, y, 0, False)
 		self.scene.add(label)
+
+		return label
 
 	def start_again(self) -> None:
 		if self._on_start_again is not None:
