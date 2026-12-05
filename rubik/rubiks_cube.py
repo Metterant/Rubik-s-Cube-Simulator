@@ -145,11 +145,11 @@ class RubiksCube:
         
         return Orientation((row0, row1, row2))
     
-    def is_solved(self, criteria="all") -> bool:
+    def is_solved(self, criteria="pll") -> bool:
         serialized = self.serialize()
         solved = "U" * 9 + "R" * 9 + "F" * 9 + "D" * 9 + "L" * 9 + "B" * 9
 
-        if criteria == "all":
+        if criteria == "pll":
             return serialized == solved
 
         if criteria == "white_cross":
