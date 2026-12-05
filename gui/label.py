@@ -50,19 +50,22 @@ class Label(Mesh):
             font_size=self.font_size * 2,
             transparent=True,
         )
-        self.text = text
-        self.texture.surface = updated.surface
-        self.texture.upload_data()
-        
-        text_width, text_height = updated.surface.get_size() #type: ignore
-        width = text_width / 2
-        height = text_height / 2
+        try:
+            self.text = text
+            self.texture.surface = updated.surface
+            self.texture.upload_data()
+            
+            text_width, text_height = updated.surface.get_size() #type: ignore
+            width = text_width / 2
+            height = text_height / 2
 
-        position_data = [
-            [0, 0, 0], [width, 0, 0], [width, height, 0],
-            [0, 0, 0], [width, height, 0], [0, height, 0],
-        ]
+            position_data = [
+                [0, 0, 0], [width, 0, 0], [width, height, 0],
+                [0, 0, 0], [width, height, 0], [0, height, 0],
+            ]
 
-        position_attribute = self.geometry.attribute_dict["vertexPosition"]
-        position_attribute.data = position_data
-        position_attribute.upload_data()
+            position_attribute = self.geometry.attribute_dict["vertexPosition"]
+            position_attribute.data = position_data
+            position_attribute.upload_data()
+        finally:
+            GL.glDeleteTextures(1, [updated.texture_ref])
