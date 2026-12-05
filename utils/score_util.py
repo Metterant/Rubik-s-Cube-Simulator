@@ -1,4 +1,7 @@
-import math
+import json
+import os
+import tempfile
+from pathlib import Path
 
 class ScoreUtil:
     tier_ranges = {
@@ -66,3 +69,73 @@ class ScoreUtil:
             elif range[0] <= score <= range[1]:
                 return rank
             
+    @classmethod
+    def ensure_scores_file(cls, path=None):
+        if path is None:
+            path = Path(__file__).resolve().parents[1] / "data" / "scores.json"
+        else:
+            path = Path(path)
+            
+        defaults = {
+            level: {"score": 0, "rank": "NA"}
+            for level in ("white_cross", "f2l", "oll", "pll")
+        }
+        
+        try:
+            with path.open("r", encoding="utf-8") as file:
+                data = json.load(file)
+        except (FileNotFoundError, json.JSONDecodeError):
+            data = {}
+        
+        if not isinstance(data, dict):
+            data = {}
+        
+        # Create a repaired `scores` object that restores malformed entries with defaults
+        repaired = {}
+        for level, default in defaults.items():
+            entry = data.get(level, {})
+            if not isinstance(entry, dict):
+                entry = {}
+                
+            score = entry.get("score", default["score"])
+            if type(score) is not int or score < 0:
+                score = default["score"]
+            
+            rank = "NA" if score == 0 else cls.get_tier_from_score(score) or "NA"
+            repaired[level] =  {"score": score, "rank": rank}
+        
+        # Restore the file if there is inconsistency
+        if data != repaired:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            temporary_path = None
+            try:
+                with tempfile.NamedTemporaryFile(
+                    "w", encoding="utf-8", dir=path.parent, delete=False
+                ) as file:
+                    json.dump(repaired, file, indent=2)
+                    file.write("\n")
+                    temporary_path = Path(file.name)
+                    
+                os.replace(temporary_path, path)
+            finally:
+                if temporary_path and temporary_path.exists():
+                    temporary_path.unlink()
+
+        return repaired
+    
+    @classmethod
+    def save_score(cls, level, score):
+        scores = cls.ensure_scores_file()
+        
+        if level not in scores:
+            raise ValueError(f"Unknown Level: {level}")
+        
+        scores[level] = {
+            "score": score,
+            "rank": cls.get_tier_from_score(score) or "NA"
+        }
+        
+        path = Path(__file__).resolve().parents[1] / "data" / "scores.json"
+        with path.open("w", encoding="utf-8") as file:
+            json.dump(scores, file, indent=2)
+            file.write("\n")
