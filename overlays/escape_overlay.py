@@ -12,12 +12,13 @@ class EscapeOverlay(GUIOverlay):
         self,
         screen_width,
         screen_height,
+        on_start_again: Callable[[], None] | None = None,
         on_back_to_menu: Callable[[], None] | None = None,
     ) -> None:
         super().__init__(screen_width, screen_height)
 
         panel_width = min(440, screen_width - 32)
-        panel_height = min(220, screen_height - 32)
+        panel_height = min(260, screen_height - 32)
         panel = Mesh(
             RectangleGeometry(
                 width=panel_width,
@@ -39,7 +40,7 @@ class EscapeOverlay(GUIOverlay):
 
         self.add_button(
             x=button_x,
-            y=center_y + 12,
+            y=center_y + 44,
             width=button_width,
             height=button_height,
             callback=self.resume,
@@ -47,18 +48,32 @@ class EscapeOverlay(GUIOverlay):
         )
         self.add_button(
             x=button_x,
-            y=center_y - button_height - 12,
+            y=center_y - 28,
+            width=button_width,
+            height=button_height,
+            callback=self.start_again,
+            text="Start Again",
+        )
+        self.add_button(
+            x=button_x,
+            y=center_y - 100,
             width=button_width,
             height=button_height,
             callback=self.back_to_main_menu,
             text="Back to Main Menu",
         )
 
+        self._on_start_again = on_start_again
         self._on_back_to_menu = on_back_to_menu
         self.is_visible = False
 
     def resume(self) -> None:
         self.is_visible = False
+
+    def start_again(self) -> None:
+        self.is_visible = False
+        if self._on_start_again is not None:
+            self._on_start_again()
 
     def back_to_main_menu(self) -> None:
         self.is_visible = False
