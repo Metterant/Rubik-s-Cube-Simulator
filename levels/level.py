@@ -28,6 +28,7 @@ import utils.create_objects as create_objects
 import utils.cubies as cubies
 import utils.rotate as rotate
 import utils.sequences as sequences
+from utils.score_util import ScoreUtil
 
 from gui_overlay import GUIOverlay
 from overlays.level_overlay import LevelOverlay
@@ -419,13 +420,18 @@ class Level():
     def level_complete(self):
         self.turn_queue.clear()
         
+        self.final_score = ScoreUtil.calculate_final_score(self.time_elapsed, self.moves_turned, self.name)
+        rank = ScoreUtil.get_tier_from_score(self.final_score) or "NA"
+        
         self.is_level_completed = True
         self.is_locked = True
         self.completed_overlay = CompletedOverlay(
             screen_width=self.screen_width, 
             screen_height=self.screen_height,
             time=self.time_elapsed,
-            turns=self.moves_turned
+            turns=self.moves_turned,
+            score=self.final_score,
+            rank=rank
         )
         self.escape_overlay.is_visible = False
         self.completed_overlay.is_visible = True
