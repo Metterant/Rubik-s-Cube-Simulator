@@ -58,7 +58,9 @@ class MainMenuScreen(Screen):
             self.main_menu_overlay.handle_input(self.input)
 
     def render(self):
-        super().render()
+        # Opt-out of vingette for this Screen
+        self.renderer.render(self.scene, self.camera)
+        
         self.renderer.render(
             self.main_menu_overlay.scene,
             self.main_menu_overlay.camera,
