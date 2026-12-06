@@ -1,10 +1,10 @@
-from overlays.gui_overlay import GUIOverlay
-
 from typing import Callable
 
 from py3d.core.input import Input
 
+from gui.label import Label
 
+from overlays.gui_overlay import GUIOverlay
 class MainMenuOverlay(GUIOverlay):
     def __init__(
         self,
@@ -24,6 +24,15 @@ class MainMenuOverlay(GUIOverlay):
         button_height = 56
         button_x = (screen_width - button_width) // 2
         center_y = screen_height // 2
+
+        self.game_title_label = self.add_centered_label(
+            text="Rubik's Cube Simulator",
+            center_x=self.screen_width/2,
+            center_y=self.screen_height - 150,
+            color=(150, 75, 0), 
+            font_size=36, 
+            font_name="ka1"
+        )
 
         self.add_button(
             x=button_x,
