@@ -55,8 +55,8 @@ class Game(Base):
         self.camera.set_position([0, 0, 10])
         self.scene.add(self.camera)
         
-        self.load_screen(WhiteCrossLevel(self.screen_width, self.screen_height, self.input, self.renderer))
-
+        self.load_main_screen()
+        
     def load_screen(self, screen: Screen):
         self.screen = screen
         self.screen.start()
@@ -64,11 +64,24 @@ class Game(Base):
         self.camera = screen.camera
         
         if isinstance(self.screen, Level):
-            self.screen.start_again_callback = self.reload_screen
+            self.screen.restart_callback = self.reload_screen
+            self.screen.back_to_main_menu_callback = self.load_main_screen
 
     def load_main_screen(self):
-        self.load_screen(MainMenuScreen(self.screen_width, self.screen_height, self.input, self.renderer))
-    
+        self.load_screen(MainMenuScreen(
+            self.screen_width,
+            self.screen_height,
+            self.input,
+            self.renderer,
+            on_play=lambda: self.load_screen(
+                SimulatorLevel(self.screen_width, self.screen_height, self.input, self.renderer)
+            ),
+            on_quit=self.quit_game,
+        ))
+
+    def quit_game(self):
+        self._running = False
+
     def reload_screen(self):
         if isinstance(self.screen, WhiteCrossLevel):
             self.load_screen(WhiteCrossLevel(self.screen_width, self.screen_height, self.input, self.renderer))
