@@ -9,7 +9,7 @@ from py3d.material.texture import TextureMaterial
 from py3d.extras.text_texture import TextTexture
 
 class Label(Mesh):
-    def __init__(self, pos_x = 0, pos_y = 0, text="label", font_size=28, color=(0, 0, 0)):
+    def __init__(self, pos_x = 0, pos_y = 0, text="label", font_size=28, color=(0, 0, 0), font_name="Inter_24pt-Regular"):
         self.pos_x = pos_x
         self.pos_y = pos_y
         self.is_visible = True
@@ -19,7 +19,7 @@ class Label(Mesh):
         self.font_path = os.path.join(
             os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
             "fonts",
-            "Inter_24pt-Regular.ttf",
+            f"{font_name}.ttf",
         )
         
         self.texture = self._create_text_texture()
