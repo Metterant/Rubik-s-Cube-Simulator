@@ -51,7 +51,6 @@ class MainMenuOverlay(GUIOverlay):
         )
 
     def play(self) -> None:
-        print("pressed play")
         if self._on_play:
             self._on_play()
 
