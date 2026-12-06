@@ -73,9 +73,6 @@ class Game(Base):
             self.screen_height,
             self.input,
             self.renderer,
-            on_play=lambda: self.load_screen(
-                SimulatorLevel(self.screen_width, self.screen_height, self.input, self.renderer)
-            ),
             on_quit=self.quit_game,
         ))
 
