@@ -70,20 +70,17 @@ class Level(Screen):
         self.curr_turn = ""
         
         # Pivots of the Rubik's Cube
-        self.yaw_pivot = Object3D()
-        self.pitch_pivot = Object3D()
+        self.cube_pivot = Object3D()
         
-        self.yaw_pivot.add(self.pitch_pivot)
-        self.scene.add(self.yaw_pivot)
+        self.scene.add(self.cube_pivot)
         
         # Create Cubie Objects
         self.rubiks_cube = RubiksCube()
         self.cubie_objects: list[Object3D] = []
-        
         self._create_rubiks_cube()
         
         # Callbacks
-        self.start_again_callback = lambda : None
+        self.restart_callback = lambda : None
         self.back_to_main_menu_callback = lambda : None
 
         # UI
@@ -92,9 +89,13 @@ class Level(Screen):
         self.escape_overlay = EscapeOverlay(
             self.screen_width,
             self.screen_height,
-            on_start_again=lambda: self.start_again_callback(),
+            on_restart=lambda: self.restart_callback(),
+            on_back_to_menu=lambda: self.back_to_main_menu_callback()
         )
         self.completed_overlay = None
+        
+        # Debugs
+        self.can_complete = True
 
     def update(self, delta):
         super().update(delta)
@@ -116,7 +117,13 @@ class Level(Screen):
             self._check_input()
         
         self.is_solved = self.check_is_solved()
-        if not self.is_locked and self.is_solved and not self.is_level_completed and not self.curr_turn:
+        if (self.can_complete 
+                and not self.is_locked 
+                and self.is_solved
+                and not self.is_level_completed 
+                and not self.curr_turn
+            ):
+                
             self._level_complete()
         
         if self.turn_queue or self.curr_turn:
@@ -188,6 +195,7 @@ class Level(Screen):
     
     def _level_complete(self):
         self.turn_queue.clear()
+        self.timer_lock = True
         
         self.final_score = ScoreUtil.calculate_final_score(self.time_elapsed, self.moves_turned, self.name)
         
@@ -210,7 +218,7 @@ class Level(Screen):
             score=self.final_score,
             rank=rank,
             is_new_record=is_new_record,
-            on_start_again=lambda: self.start_again_callback(),
+            on_restart=lambda: self.restart_callback(),
             on_back_to_menu=lambda: self.back_to_main_menu_callback()
         )
         self.escape_overlay.is_visible = False
@@ -239,15 +247,14 @@ class Level(Screen):
             self.cubie_objects.append(cubie_obj)
             cubies.sync_cubie_mesh(cubie=cubie, object3d=cubie_obj, spacing=self.cubie_spacing)
             
-            self.pitch_pivot.add(cubie_obj)
+            self.cube_pivot.add(cubie_obj)
 
     def _rotate_rubiks(self, horizontal_amount, vertical_amount):
-        self.yaw_pivot.rotate_y(horizontal_amount)
-        self.pitch_pivot.rotate_x(vertical_amount)
+        self.cube_pivot.rotate_y(horizontal_amount, local=False)
+        self.cube_pivot.rotate_x(vertical_amount, local=False)
 
     def _reset_rotations(self):
-        self.pitch_pivot._matrix = Matrix.make_identity()
-        self.yaw_pivot._matrix = Matrix.make_identity()  
+        self.cube_pivot._matrix = Matrix.make_identity()  
 
     def _feed_moves(self, moves, clear=True, lock_until_complete=True, add_to_history=True):
         self.is_locked = lock_until_complete
@@ -300,7 +307,10 @@ class Level(Screen):
     def _check_mouse_input(self):        
         if self.input.buttons[0]:
             mouse_rel = self.input.mouse_rel
-            self._rotate_rubiks(mouse_rel[0] * self.mouse_rotate_multiplier, mouse_rel[1] * self.mouse_rotate_multiplier)
+            self._rotate_rubiks(
+                mouse_rel[0] * self.mouse_rotate_multiplier,
+                mouse_rel[1] * self.mouse_rotate_multiplier,
+            )
         if self.input.is_mouse_down(self.input.RIGHT_CLICK_MOUSE):
             self._reset_rotations()
             
