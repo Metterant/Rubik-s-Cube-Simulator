@@ -76,16 +76,16 @@ class CompletedOverlay(GUIOverlay):
         self.scene.add(panel)
 
         center_y = screen_height // 2
-        self._add_centered_label("LEVEL COMPLETE", center_y + 127, 36)
-        self._add_centered_label(f"TIME: {time:.2f} seconds", center_y + 73, 26)
-        self._add_centered_label(f"TURNS: {turns}", center_y + 37, 26)
+        self.add_centered_label(text="LEVEL COMPLETE", center_y=(center_y + 127), font_size=36)
+        self.add_centered_label(text=f"TIME: {time:.2f} seconds", center_y=(center_y + 73), font_size=26)
+        self.add_centered_label(text=f"TURNS: {turns}", center_y=(center_y + 37), font_size=26)
 
         score_text = f"SCORE: {int(score)}"
         if is_new_record:
             score_text += " (New Record!)"
 
-        self.score_label = self._add_centered_label(score_text, center_y + 1, 26)
-        self.rank_label = self._add_centered_label(f"{rank} RANK", center_y - 35, 26)
+        self.score_label = self.add_centered_label(text=score_text, center_y=(center_y + 1), font_size=26)
+        self.rank_label = self.add_centered_label(text=f"{rank} RANK", center_y=(center_y - 35), font_size=26)
 
         if rank == "S":
             self.rank_label.set_color(color=(255, 93, 93))
@@ -117,14 +117,6 @@ class CompletedOverlay(GUIOverlay):
             callback=self.back_to_main_menu,
             text="Back to Main Menu",
         )
-
-    def _add_centered_label(self, text: str, y: int, font_size: int):
-        label = Label(text=text, font_size=font_size, color=(255, 255, 255))
-        label_width = label.texture.surface.get_width() / 2  # type: ignore[union-attr]
-        label.translate((self.screen_width - label_width) / 2, y, 0, False)
-        self.scene.add(label)
-
-        return label
 
     def start_again(self) -> None:
         if self._on_restart is not None:

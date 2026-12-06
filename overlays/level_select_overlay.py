@@ -94,7 +94,7 @@ class LevelSelectOverlay(GUIOverlay):
             self.scene.add(image)
             self.images.append(image)
 
-            title_label = self._add_centered_label(
+            title_label = self.add_centered_label(
                 title,
                 x + image_width / 2,
                 image_y + image_height - 30,
@@ -161,14 +161,6 @@ class LevelSelectOverlay(GUIOverlay):
         
         self.scene.add(rank_label)
         self.rank_labels.append(rank_label)
-
-    def _add_centered_label(self, text, center_x, y, font_size, color):
-        label = Label(text=text, font_size=font_size, color=color)
-        label_surface = label.texture.surface
-        label_width = label_surface.get_width() / 2 if label_surface else 0
-        label.translate(center_x - label_width / 2, y, 0.1, False)
-        self.scene.add(label)
-        return label
 
     def _select_level(self, level_key: str) -> None:
         if isinstance(self._on_selects, dict):

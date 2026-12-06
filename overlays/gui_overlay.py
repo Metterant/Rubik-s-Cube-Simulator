@@ -36,6 +36,15 @@ class GUIOverlay:
         self.is_visible = True
         self.buttons: list[Button] = []
 
+    def add_centered_label(self, text="Centered Label", center_x=0, center_y=0, font_size=28, color=(0, 0, 0), font_name="Inter_24pt-Regular"):
+        label = Label(text=text, font_size=font_size, color=color, font_name=font_name)
+        label_surface = label.texture.surface
+        label_width = label_surface.get_width() / 2 if label_surface else 0
+        label.translate(center_x - label_width / 2, center_y, 0.1, False)
+        self.scene.add(label)
+        
+        return label
+
     def add_button(self, x=0, y=0, width=128, height=32, callback=lambda:(), text="Button", font_size=28, text_offset=(0, 0), add_to_scene=True):
         new_button = Button(x, y, width, height, callback, text, font_size, text_offset)
 
