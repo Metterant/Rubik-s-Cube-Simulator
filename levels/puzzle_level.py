@@ -26,6 +26,9 @@ class PuzzleLevel(Level):
         self._scramble()
         self._feed_moves(moves=["z2"], clear=False)
         
+        # Debugs
+        # self.can_complete = False
+        
     def update(self, delta):
         super().update(delta)
         
