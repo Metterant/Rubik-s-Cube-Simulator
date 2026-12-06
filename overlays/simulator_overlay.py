@@ -8,9 +8,9 @@ class SimulatorOverlay(GUIOverlay):
     def __init__(self, screen_width, screen_height) -> None:
         super().__init__(screen_width, screen_height)
         
-        self.solving_label = Label(20, self.screen_height - 90, "Solving...", 30)
-        self.scrambling_label = Label(20, self.screen_height - 90, "Scrambling...", 30)
-        self.time_label = Label(20, self.screen_height - 50, "Time: ", 30)
+        self.solving_label = Label(pos_x=20, pos_y=self.screen_height - 90, text="Solving...", font_size=30)
+        self.scrambling_label = Label(pos_x=20, pos_y=self.screen_height - 90, text="Scrambling...", font_size=30)
+        self.time_label = Label(pos_x=20, pos_y=self.screen_height - 50, text="Time: ", font_size=30)
         self.scene.add(self.solving_label)
         self.scene.add(self.scrambling_label)
         self.scene.add(self.time_label)
