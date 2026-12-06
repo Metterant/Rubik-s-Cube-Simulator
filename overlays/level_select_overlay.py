@@ -19,53 +19,32 @@ class LevelSelectOverlay(GUIOverlay):
         self,
         screen_width,
         screen_height,
-        on_select: Callable[[str], None] | None = None,
+        on_selects: dict,
     ) -> None:
         super().__init__(screen_width, screen_height)
 
-        backdrop_material = Material(
-            vertex_shader_code="""
-                uniform mat4 projectionMatrix;
-                uniform mat4 viewMatrix;
-                uniform mat4 modelMatrix;
-                in vec3 vertexPosition;
-
-                void main() {
-                    gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(vertexPosition, 1.0);
-                }
-            """,
-            fragment_shader_code="""
-                uniform vec4 backgroundColor;
-                out vec4 fragColor;
-
-                void main() {
-                    fragColor = backgroundColor;
-                }
-            """,
-        )
-        
-        backdrop_material.add_uniform("vec4", "backgroundColor", [0.0, 0.0, 0.0, 0.68])
-        backdrop_material.locate_uniforms()
-
-        backdrop = Mesh(
+        panel = Mesh(
             RectangleGeometry(
                 width=screen_width,
                 height=screen_height,
-                alignment=(0, 0),
+                alignment=(0.5, 0.5),
             ),
-            backdrop_material,
-		)
-        backdrop.set_position([0, 0, -0.9])
-        self.scene.add(backdrop)
+            SurfaceMaterial(
+                property_dict={"baseColor": [0x35/255, 0x3A/255, 0x47/255]}, #353A47
+                use_vertex_colors=False,
+            ),
+        )
+        panel.set_position([screen_width / 2, screen_height / 2, -0.5])
+        self.scene.add(panel)
 
-        self._on_select = on_select
+        self._on_selects = on_selects
         
         backdrop = Mesh(
             RectangleGeometry(screen_width, screen_height, alignment=(0, 0)),
             SurfaceMaterial(use_vertex_colors=False),
         )
         
-        backdrop.material.uniform_dict["baseColor"].data = [0.35, 0.35, 0.35]
+        backdrop.material.uniform_dict["baseColor"].data = [0x35/255, 0x3A/255, 0x47/255]
         backdrop.translate(0, 0, -1, False)
         self.scene.add(backdrop)
 
@@ -192,13 +171,18 @@ class LevelSelectOverlay(GUIOverlay):
         return label
 
     def _select_level(self, level_key: str) -> None:
-        if self._on_select:
-            self._on_select(level_key)
+        if isinstance(self._on_selects, dict):
+            callback = self._on_selects.get(level_key, lambda: None)
+            callback()
 
     def _go_back(self) -> None:
         self.is_visible = False
 
     def handle_input(self, input: Input) -> bool:
+        if input.is_key_down("escape") and self.is_visible:
+            self._go_back()
+            return True
+        
         if input.is_mouse_down(Input.LEFT_CLICK_MOUSE) and self.is_visible:
             return self.handle_buttons(input)
 
