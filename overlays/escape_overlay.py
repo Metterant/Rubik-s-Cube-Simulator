@@ -12,7 +12,7 @@ class EscapeOverlay(GUIOverlay):
         self,
         screen_width,
         screen_height,
-        on_start_again: Callable[[], None] | None = None,
+        on_restart: Callable[[], None] | None = None,
         on_back_to_menu: Callable[[], None] | None = None,
     ) -> None:
         super().__init__(screen_width, screen_height)
@@ -52,7 +52,7 @@ class EscapeOverlay(GUIOverlay):
             width=button_width,
             height=button_height,
             callback=self.start_again,
-            text="Start Again",
+            text="Restart",
         )
         self.add_button(
             x=button_x,
@@ -63,7 +63,7 @@ class EscapeOverlay(GUIOverlay):
             text="Back to Main Menu",
         )
 
-        self._on_start_again = on_start_again
+        self._on_start_again = on_restart
         self._on_back_to_menu = on_back_to_menu
         self.is_visible = False
 

@@ -18,11 +18,11 @@ class CompletedOverlay(GUIOverlay):
 		score= 0,
 		rank="NA",
 		is_new_record=False,
-		on_start_again: Callable[[], None] | None = None,
+		on_restart: Callable[[], None] | None = None,
 		on_back_to_menu: Callable[[], None] | None = None,
 	) -> None:
 		super().__init__(screen_width, screen_height)
-		self._on_start_again = on_start_again
+		self._on_restart = on_restart
 		self._on_back_to_menu = on_back_to_menu
 
 		backdrop_material = Material(
@@ -107,7 +107,7 @@ class CompletedOverlay(GUIOverlay):
 			width=button_width,
 			height=button_height,
 			callback=self.start_again,
-			text="Start Again",
+			text="Restart",
 		)
 		self.add_button(
 			x=button_x,
@@ -127,8 +127,8 @@ class CompletedOverlay(GUIOverlay):
 		return label
 
 	def start_again(self) -> None:
-		if self._on_start_again is not None:
-			self._on_start_again()
+		if self._on_restart is not None:
+			self._on_restart()
 
 	def back_to_main_menu(self) -> None:
 		if self._on_back_to_menu is not None:
