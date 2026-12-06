@@ -1,4 +1,5 @@
 from py3d.core.input import Input
+from py3d.core_ext.renderer import Renderer
 
 from overlays.level_overlay import LevelOverlay
 
@@ -9,14 +10,14 @@ class PuzzleLevel(Level):
     The Level of White Cross
     """
     
-    def __init__(self, screen_width, screen_height, input: Input, name="default") -> None:
-        super().__init__(screen_width, screen_height, input, name)
+    def __init__(self, screen_width, screen_height, input: Input, renderer: Renderer, name="default") -> None:
+        super().__init__(screen_width, screen_height, input, renderer, name)
         
     def start(self):
         super().start()
         
         # UI scene
-        self.gui = LevelOverlay(self.screen_width, self.screen_height)
+        self.main_gui = LevelOverlay(self.screen_width, self.screen_height)
         
         self.timer_lock = True
         
@@ -37,19 +38,19 @@ class PuzzleLevel(Level):
             self.inspection_countdown -= delta
             
             if self.inspection_countdown > 10:
-                self.gui.inspection_label.color = (0, 255, 0)
+                self.main_gui.inspection_label.color = (0, 255, 0)
             elif self.inspection_countdown > 5:
-                self.gui.inspection_label.color = (255, 255, 0)
+                self.main_gui.inspection_label.color = (255, 255, 0)
             else:
-                self.gui.inspection_label.color = (0x8B, 0x00, 0x00) #8B0000
+                self.main_gui.inspection_label.color = (0x8B, 0x00, 0x00) #8B0000
                 
-            self.gui.inspection_label.set_text(f"Inspection Timer: {self.inspection_countdown:.2f}")
+            self.main_gui.inspection_label.set_text(f"Inspection Timer: {self.inspection_countdown:.2f}")
         
         if self.inspection_countdown <= 0:
-            self.gui.inspection_label.set_visible(False)
+            self.main_gui.inspection_label.set_visible(False)
             self.timer_lock = False
         elif self.timer_lock and self.has_turned:
             self.inspection_countdown = 0
             self.timer_lock = False
         if not self.timer_lock:
-            self.gui.time_label.set_text(f"Time: {self._format_mm_ss_ms(self.time_elapsed)}")
+            self.main_gui.time_label.set_text(f"Time: {self._format_mm_ss_ms(self.time_elapsed)}")
