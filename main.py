@@ -67,7 +67,7 @@ class Game(Base):
             self.screen.start_again_callback = self.reload_screen
 
     def load_main_screen(self):
-        self.load_screen(MainMenuScreen(self.screen_width, self.screen_height, self.input))
+        self.load_screen(MainMenuScreen(self.screen_width, self.screen_height, self.input, self.renderer))
     
     def reload_screen(self):
         if isinstance(self.screen, WhiteCrossLevel):
