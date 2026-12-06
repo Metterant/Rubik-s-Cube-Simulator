@@ -74,6 +74,53 @@ class Game(Base):
             self.input,
             self.renderer,
             on_quit=self.quit_game,
+            on_selects={
+                "white_cross": self.load_white_cross_level,
+                "f2l": self.load_first_two_layers_level,
+                "oll": self.load_orientation_last_layer_level,
+                "pll": self.load_permutation_last_layer_level,
+                "simulator": self.load_simulator_level,
+            }
+        ))
+
+    def load_white_cross_level(self):
+        self.load_screen(WhiteCrossLevel(
+            self.screen_width,
+            self.screen_height,
+            self.input,
+            self.renderer,
+        ))
+
+    def load_first_two_layers_level(self):
+        self.load_screen(FirstTwoLayersLevel(
+            self.screen_width,
+            self.screen_height,
+            self.input,
+            self.renderer,
+        ))
+
+    def load_orientation_last_layer_level(self):
+        self.load_screen(OrientationLastLayerLevel(
+            self.screen_width,
+            self.screen_height,
+            self.input,
+            self.renderer,
+        ))
+
+    def load_permutation_last_layer_level(self):
+        self.load_screen(PermutationLastLayerLevel(
+            self.screen_width,
+            self.screen_height,
+            self.input,
+            self.renderer,
+        ))
+
+    def load_simulator_level(self):
+        self.load_screen(SimulatorLevel(
+            self.screen_width,
+            self.screen_height,
+            self.input,
+            self.renderer,
         ))
 
     def quit_game(self):
@@ -81,17 +128,15 @@ class Game(Base):
 
     def reload_screen(self):
         if isinstance(self.screen, WhiteCrossLevel):
-            self.load_screen(WhiteCrossLevel(self.screen_width, self.screen_height, self.input, self.renderer))
+            self.load_white_cross_level()
         elif isinstance(self.screen, FirstTwoLayersLevel):
-            self.load_screen(FirstTwoLayersLevel(self.screen_width, self.screen_height, self.input, self.renderer))
-        elif isinstance(self.screen, FirstTwoLayersLevel):
-            self.load_screen(OrientationLastLayerLevel(self.screen_width, self.screen_height, self.input, self.renderer))
+            self.load_first_two_layers_level()
         elif isinstance(self.screen, OrientationLastLayerLevel):
-            self.load_screen(OrientationLastLayerLevel(self.screen_width, self.screen_height, self.input, self.renderer))
+            self.load_orientation_last_layer_level()
         elif isinstance(self.screen, PermutationLastLayerLevel):
-            self.load_screen(PermutationLastLayerLevel(self.screen_width, self.screen_height, self.input, self.renderer))
+            self.load_permutation_last_layer_level()
         elif isinstance(self.screen, SimulatorLevel):
-            self.load_screen(SimulatorLevel(self.screen_width, self.screen_height, self.input, self.renderer))
+            self.load_simulator_level()
 
     def update(self):
         if not self.screen:
