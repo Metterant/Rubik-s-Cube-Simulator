@@ -70,9 +70,11 @@ class Level(Screen):
         self.curr_turn = ""
         
         # Pivots of the Rubik's Cube
-        self.cube_pivot = Object3D()
+        self.yaw_pivot = Object3D()
+        self.pitch_pivot = Object3D()
         
-        self.scene.add(self.cube_pivot)
+        self.yaw_pivot.add(self.pitch_pivot)
+        self.scene.add(self.yaw_pivot)
         
         # Create Cubie Objects
         self.rubiks_cube = RubiksCube()
@@ -247,14 +249,15 @@ class Level(Screen):
             self.cubie_objects.append(cubie_obj)
             cubies.sync_cubie_mesh(cubie=cubie, object3d=cubie_obj, spacing=self.cubie_spacing)
             
-            self.cube_pivot.add(cubie_obj)
+            self.pitch_pivot.add(cubie_obj)
 
     def _rotate_rubiks(self, horizontal_amount, vertical_amount):
-        self.cube_pivot.rotate_y(horizontal_amount, local=False)
-        self.cube_pivot.rotate_x(vertical_amount, local=False)
+        self.yaw_pivot.rotate_y(horizontal_amount)
+        self.pitch_pivot.rotate_x(vertical_amount)
 
     def _reset_rotations(self):
-        self.cube_pivot._matrix = Matrix.make_identity()  
+        self.pitch_pivot._matrix = Matrix.make_identity()
+        self.yaw_pivot._matrix = Matrix.make_identity()  
 
     def _feed_moves(self, moves, clear=True, lock_until_complete=True, add_to_history=True):
         self.is_locked = lock_until_complete
