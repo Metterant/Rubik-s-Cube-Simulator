@@ -4,10 +4,11 @@ from collections import deque
 from pathlib import Path
 
 from py3d.core.input import Input
+from py3d.core.matrix import Matrix
 from py3d.core_ext.object3d import Object3D
 from py3d.core_ext.camera import Camera
 from py3d.core_ext.scene import Scene
-from py3d.core.matrix import Matrix
+from py3d.core_ext.renderer import Renderer
 
 from screens.screen import Screen
 
@@ -26,8 +27,8 @@ from rubik.rubiks_cube import RubiksCube
 from rubik.cubie_data import CubieData
 
 class Level(Screen):
-    def __init__(self, screen_width, screen_height, input: Input, name="default_level") -> None:
-        super().__init__(screen_width, screen_height, input, name)
+    def __init__(self, screen_width, screen_height, input: Input, renderer: Renderer, name="default_level") -> None:
+        super().__init__(screen_width, screen_height, input, renderer, name)
     
     def start(self):
         super().start()
@@ -86,6 +87,8 @@ class Level(Screen):
         self.back_to_main_menu_callback = lambda : None
 
         # UI
+        self.main_gui = GUIOverlay(self.screen_width, self.screen_height)
+        
         self.escape_overlay = EscapeOverlay(
             self.screen_width,
             self.screen_height,
@@ -107,14 +110,14 @@ class Level(Screen):
             gui_consumed = self.escape_overlay.handle_input(self.input)
         
         if not gui_consumed:
-            gui_consumed = self.gui.handle_input(self.input)
+            gui_consumed = self.main_gui.handle_input(self.input)
         
         if not gui_consumed:
             self._check_input()
         
         self.is_solved = self.check_is_solved()
         if not self.is_locked and self.is_solved and not self.is_level_completed and not self.curr_turn:
-            self.level_complete()
+            self._level_complete()
         
         if self.turn_queue or self.curr_turn:
             if not self.curr_turn:
@@ -135,7 +138,84 @@ class Level(Screen):
         
         if not self.timer_lock:
             self.time_elapsed += delta
-                
+    
+    def render(self):
+        super().render()
+        
+        if self.main_gui and self.main_gui.is_visible:
+            self.renderer.render(
+                self.main_gui.scene,
+                self.main_gui.camera,
+                clear_color=False, # Keep color buffer
+                clear_depth=True, # Make sure other objects will not block the UI
+            )
+        if self.escape_overlay.is_visible:
+            self.renderer.render(
+                self.escape_overlay.scene,
+                self.escape_overlay.camera,
+                clear_color=False, # Keep color buffer
+                clear_depth=True, # Make sure other objects will not block the UI
+            )
+        if self.completed_overlay and self.completed_overlay.is_visible:
+            self.renderer.render(
+                self.completed_overlay.scene,
+                self.completed_overlay.camera,
+                clear_color=False, # Keep color buffer
+                clear_depth=True, # Make sure other objects will not block the UI
+            )
+    
+    
+    def _translate_camera_z(self, z_amount=0.0):
+        curr_z = self.camera.local_position[2]
+        
+        if self.camera_z_range[0] <= curr_z + z_amount <= self.camera_z_range[1]:
+            self.camera.translate(0, 0, z_amount)
+            
+    def check_is_solved(self):
+        if self.name == "white_cross":
+            return self.rubiks_cube.is_solved("white_cross")
+
+        if self.name == "f2l":
+            return self.rubiks_cube.is_solved("f2l")
+
+        if self.name == "oll":
+            return self.rubiks_cube.is_solved("oll")
+        
+        if self.name == "pll":
+            return self.rubiks_cube.is_solved("pll")
+
+        return False
+    
+    def _level_complete(self):
+        self.turn_queue.clear()
+        
+        self.final_score = ScoreUtil.calculate_final_score(self.time_elapsed, self.moves_turned, self.name)
+        
+        record = ScoreUtil.ensure_scores_file().get(self.name, {"score": 0, "rank": "NA"}).get("score", 0)
+        
+        is_new_record = False
+        if self.final_score > record:
+            is_new_record = True
+            self._save_score()
+        
+        rank = ScoreUtil.get_tier_from_score(self.final_score) or "NA"
+        
+        self.is_level_completed = True
+        self.is_locked = True
+        self.completed_overlay = CompletedOverlay(
+            screen_width=self.screen_width, 
+            screen_height=self.screen_height,
+            time=self.time_elapsed,
+            turns=self.moves_turned,
+            score=self.final_score,
+            rank=rank,
+            is_new_record=is_new_record,
+            on_start_again=lambda: self.start_again_callback(),
+            on_back_to_menu=lambda: self.back_to_main_menu_callback()
+        )
+        self.escape_overlay.is_visible = False
+        self.completed_overlay.is_visible = True
+    
     def _create_rubiks_cube(self):
         included_path = Path(__file__).resolve().parents[1] / "data" / "included.json"
         with included_path.open("r", encoding="utf-8") as file:
@@ -224,7 +304,7 @@ class Level(Screen):
         if self.input.is_mouse_down(self.input.RIGHT_CLICK_MOUSE):
             self._reset_rotations()
             
-        self.translate_camera_z(-self.input.wheel_y * self.mouse_wheel_zoom_multiplier)
+        self._translate_camera_z(-self.input.wheel_y * self.mouse_wheel_zoom_multiplier)
         
     def _check_keyboard_input(self):   
         self.is_holding_shift = self.input.is_key_pressed("left shift") or self.input.is_key_pressed("right shift")
@@ -338,8 +418,7 @@ class Level(Screen):
             case "z":
                 selected = self.cubie_objects
                 for cubie in selected:
-                    rotate.rotate_about_z_axis(object3d=cubie, delta_t=t, clockwise=clockwise)
-                    
+                    rotate.rotate_about_z_axis(object3d=cubie, delta_t=t, clockwise=clockwise)                 
 
     # ========================
     # Callbacks
@@ -383,57 +462,6 @@ class Level(Screen):
         if self.final_score > 0 and self.name in ("white_cross", "f2l", "oll", "pll"):
             ScoreUtil.save_score(self.name, self.final_score)
 
-    def translate_camera_z(self, z_amount=0.0):
-        curr_z = self.camera.local_position[2]
-        
-        if self.camera_z_range[0] <= curr_z + z_amount <= self.camera_z_range[1]:
-            self.camera.translate(0, 0, z_amount)
-            
-    def check_is_solved(self):
-        if self.name == "white_cross":
-            return self.rubiks_cube.is_solved("white_cross")
-
-        if self.name == "f2l":
-            return self.rubiks_cube.is_solved("f2l")
-
-        if self.name == "oll":
-            return self.rubiks_cube.is_solved("oll")
-        
-        if self.name == "pll":
-            return self.rubiks_cube.is_solved("pll")
-
-        return False
-    
-    def level_complete(self):
-        self.turn_queue.clear()
-        
-        self.final_score = ScoreUtil.calculate_final_score(self.time_elapsed, self.moves_turned, self.name)
-        
-        record = ScoreUtil.ensure_scores_file().get(self.name, {"score": 0, "rank": "NA"}).get("score", 0)
-        
-        is_new_record = False
-        if self.final_score > record:
-            is_new_record = True
-            self._save_score()
-        
-        rank = ScoreUtil.get_tier_from_score(self.final_score) or "NA"
-        
-        self.is_level_completed = True
-        self.is_locked = True
-        self.completed_overlay = CompletedOverlay(
-            screen_width=self.screen_width, 
-            screen_height=self.screen_height,
-            time=self.time_elapsed,
-            turns=self.moves_turned,
-            score=self.final_score,
-            rank=rank,
-            is_new_record=is_new_record,
-            on_start_again=lambda: self.start_again_callback(),
-            on_back_to_menu=lambda: self.back_to_main_menu_callback()
-        )
-        self.escape_overlay.is_visible = False
-        self.completed_overlay.is_visible = True
-    
     ############################
     # UTILS
     ############################
