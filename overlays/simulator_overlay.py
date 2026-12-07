@@ -15,9 +15,14 @@ class SimulatorOverlay(GUIOverlay):
         self.solving_label = Label(pos_x=20, pos_y=self.screen_height - 90, text="Solving...", font_size=30)
         self.scrambling_label = Label(pos_x=20, pos_y=self.screen_height - 90, text="Scrambling...", font_size=30)
         self.time_label = Label(pos_x=20, pos_y=self.screen_height - 50, text="Time: ", font_size=30, color=(0xF7, 0xC1, 0xBB))
+
         self.scene.add(self.solving_label)
         self.scene.add(self.scrambling_label)
         self.scene.add(self.time_label)
+        
+        self.scramble_button = self.add_button(x=10, y=10, width=120, height=32, text="Scramble")
+        self.solve_button = self.add_button(x=10, y=50, width=120, height=32, text="Solve")
+        self.undo_button = self.add_button(x=self.screen_width - 130, y=10, width=120, height=32, text="Undo")
         
         self.dropdown_menu = DropdownMenu()
         

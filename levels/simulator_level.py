@@ -27,10 +27,10 @@ class SimulatorLevel(Level):
         
         # UI scene
         self.main_gui = SimulatorOverlay(self.screen_width, self.screen_height, self._see_manual)
-        self.main_gui.add_button(x=10, y=10, width=120, height=32, callback=self._scramble, text="Scramble")
-        self.main_gui.add_button(x=10, y=50, width=120, height=32, callback=self._solve, text="Solve")
         
-        self.main_gui.add_button(x=self.screen_width - 130, y=10, width=120, height=32, callback=self._undo, text="Undo")
+        self.main_gui.scramble_button.callback = self._scramble
+        self.main_gui.solve_button.callback = self._solve
+        self.main_gui.undo_button.callback = self._undo
         
         self.main_gui.quarter_speed_button.callback = partial(self._set_turn_speed, 0.25)
         self.main_gui.half_speed_button.callback = partial(self._set_turn_speed, 0.5)
