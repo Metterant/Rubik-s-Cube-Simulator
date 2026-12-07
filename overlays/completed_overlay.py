@@ -75,17 +75,19 @@ class CompletedOverlay(GUIOverlay):
         panel.set_position([screen_width / 2, screen_height / 2, -0.5])
         self.scene.add(panel)
 
+        center_x = screen_width // 2
         center_y = screen_height // 2
-        self.add_centered_label(text="LEVEL COMPLETE", center_y=(center_y + 127), font_size=36)
-        self.add_centered_label(text=f"TIME: {time:.2f} seconds", center_y=(center_y + 73), font_size=26)
-        self.add_centered_label(text=f"TURNS: {turns}", center_y=(center_y + 37), font_size=26)
+        color = (255, 255, 255)
+        self.add_centered_label(text="LEVEL COMPLETE", center_x=center_x, center_y=(center_y + 127), font_size=36, color=color)
+        self.add_centered_label(text=f"TIME: {time:.2f} seconds", center_x=center_x, center_y=(center_y + 73), font_size=26, color=color)
+        self.add_centered_label(text=f"TURNS: {turns}", center_x=center_x, center_y=(center_y + 37), font_size=26, color=color)
 
         score_text = f"SCORE: {int(score)}"
         if is_new_record:
             score_text += " (New Record!)"
 
-        self.score_label = self.add_centered_label(text=score_text, center_y=(center_y + 1), font_size=26)
-        self.rank_label = self.add_centered_label(text=f"{rank} RANK", center_y=(center_y - 35), font_size=26)
+        self.score_label = self.add_centered_label(text=score_text, center_x=center_x, center_y=(center_y + 1), font_size=26, color=color)
+        self.rank_label = self.add_centered_label(text=f"{rank} RANK", center_x=center_x, center_y=(center_y - 35), font_size=26, color=color)
 
         if rank == "S":
             self.rank_label.set_color(color=(255, 93, 93))
