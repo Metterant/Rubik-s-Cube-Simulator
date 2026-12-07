@@ -7,6 +7,7 @@ from py3d.extras.postprocessor import Postprocessor
 from py3d.material.material import Material
 
 from overlays.gui_overlay import GUIOverlay
+from overlays.manual_overlay import ManualOverlay
 
 class Screen:
     def __init__(self, screen_width, screen_height, input: Input, renderer: Renderer, name="default_screen") -> None:
@@ -22,16 +23,24 @@ class Screen:
         self.camera = Camera(aspect_ratio=self.screen_width/self.screen_height) # type: ignore
         self.camera.set_position([0, 0, 9])
         self.scene.add(self.camera)
-        
+
+        self.manual_overlay = ManualOverlay(self.screen_width, self.screen_height)
+        self.manual_overlay.is_visible = False
+
+        self.use_postprocessor = True
         self._create_postprocessor()
 
     def update(self, delta):
-        pass
+        if self.manual_overlay.is_visible:
+            self.manual_overlay.handle_input(self.input)
     
     def render(self):
-        if isinstance(self.postprocessor, Postprocessor):
-            self.postprocessor.render()
-    
+        if self.use_postprocessor:
+            if isinstance(self.postprocessor, Postprocessor):
+                self.postprocessor.render()
+        else:
+            self.renderer.render(self.scene, self.camera)
+            
     def _create_postprocessor(self):
         # Post-rendering vignette effect
         default_vs_code = """
