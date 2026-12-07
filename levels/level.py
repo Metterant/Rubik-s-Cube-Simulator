@@ -9,6 +9,7 @@ from py3d.core_ext.object3d import Object3D
 from py3d.core_ext.camera import Camera
 from py3d.core_ext.scene import Scene
 from py3d.core_ext.renderer import Renderer
+from py3d.extras.postprocessor import Postprocessor
 
 from screens.screen import Screen
 
@@ -98,16 +99,18 @@ class Level(Screen):
         
         # Debugs
         self.can_complete = True
+        self.use_postprocessor = True
 
-    def update(self, delta):
-        super().update(delta)
-        
+    def update(self, delta):        
         self._animate_turn(self.curr_turn, delta)
         
         gui_consumed = False
         if self.completed_overlay and self.completed_overlay.is_visible:
             gui_consumed = self.completed_overlay.handle_input(self.input)
             return
+        
+        if not gui_consumed and self.manual_overlay.is_visible:
+            gui_consumed = self.manual_overlay.handle_input(self.input)
         
         if not gui_consumed and self.escape_overlay:
             gui_consumed = self.escape_overlay.handle_input(self.input)
@@ -149,7 +152,11 @@ class Level(Screen):
             self.time_elapsed += delta
     
     def render(self):
-        super().render()
+        if self.use_postprocessor:
+            if isinstance(self.postprocessor, Postprocessor):
+                self.postprocessor.render()
+        else:
+            self.renderer.render(self.scene, self.camera)
         
         if self.main_gui and self.main_gui.is_visible:
             self.renderer.render(
@@ -158,6 +165,15 @@ class Level(Screen):
                 clear_color=False, # Keep color buffer
                 clear_depth=True, # Make sure other objects will not block the UI
             )
+            
+        if self.manual_overlay.is_visible:
+            self.renderer.render(
+                scene=self.manual_overlay.scene,
+                camera=self.manual_overlay.camera,
+                clear_color=False,
+                clear_depth=True
+            )
+            
         if self.escape_overlay.is_visible:
             self.renderer.render(
                 self.escape_overlay.scene,
@@ -239,12 +255,12 @@ class Level(Screen):
             included = data["f2l"]
         else:
             included = data["all"]
-        
+            
         for cubie in self.rubiks_cube.cubies:
             if list(cubie.home_position) in included:
                 cubie_obj = create_objects.create_cubie(cubie.home_position)
             else:
-                cubie_obj = create_objects.create_gray_cubie(cubie.home_position)
+                cubie_obj = create_objects.create_monotone_cubie(cubie.home_position)
                 
             self.cubie_objects.append(cubie_obj)
             cubies.sync_cubie_mesh(cubie=cubie, object3d=cubie_obj, spacing=self.cubie_spacing)
@@ -455,12 +471,12 @@ class Level(Screen):
 
         print("Scramble sequence: ", sequence)
         
-        if self.is_scrambling or self.is_solving:
-            return
-
         self.is_scrambling = True
                 
     def _solve(self):
+        if self.is_scrambling or self.is_solving:
+            return
+
         solution_sequence = sequences.generate_solution_sequence(self.rubiks_cube)
         
         print("Solution sequence: ", solution_sequence)
