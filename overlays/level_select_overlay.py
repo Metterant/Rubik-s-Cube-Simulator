@@ -52,7 +52,7 @@ class LevelSelectOverlay(GUIOverlay):
         self.levels = [
             ("Permutation of the Last Layer", "pll", "pll_image.png"),
             ("Simulator", "simulator", "pll_image.png"),
-            ("Free Play", "simulator", "pll_image.png"),
+            ("J Perm or Bust", "jperm_challenge", "oll_image.png"),
             ("White Cross", "white_cross", "white_cross_image.png"),
             ("First Two Layers", "f2l", "f2l_image.png"),
             ("Orientation of the Last Layer", "oll", "oll_image.png"),
@@ -126,7 +126,7 @@ class LevelSelectOverlay(GUIOverlay):
         )
         
     def _add_score_and_rank(self, level, x, image_y, image_width):
-        if level not in ("white_cross", "f2l", "oll", "pll"):
+        if level not in ("white_cross", "f2l", "oll", "pll", "jperm_challenge"):
             return
         
         score = ScoreUtil.ensure_scores_file().get(level, {"score": 0, "rank": "NA"}).get("score", 0)
