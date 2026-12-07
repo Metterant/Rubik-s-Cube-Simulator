@@ -267,7 +267,7 @@ class RubiksCube:
                     home_normal[axis] = component
                     home_normal_tuple = tuple(home_normal)
 
-                    # Check if the normal is facing the same direction as the current face's normal
+                    # Find the face whose normal is facing the same direction as target_normal
                     if cubie.orientation * home_normal_tuple == target_normal: # type: ignore
                         result.append(color_by_normal[home_normal_tuple]) # type: ignore
                         break
