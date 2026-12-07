@@ -17,7 +17,7 @@ class PuzzleLevel(Level):
         super().start()
         
         # UI scene
-        self.main_gui = LevelOverlay(self.screen_width, self.screen_height)
+        self.main_gui = LevelOverlay(self.screen_width, self.screen_height, self._see_manual)
         
         self.timer_lock = True
         

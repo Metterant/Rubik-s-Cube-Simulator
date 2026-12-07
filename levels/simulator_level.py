@@ -26,7 +26,7 @@ class SimulatorLevel(Level):
         super().start()
         
         # UI scene
-        self.main_gui = SimulatorOverlay(self.screen_width, self.screen_height)
+        self.main_gui = SimulatorOverlay(self.screen_width, self.screen_height, self._see_manual)
         self.main_gui.add_button(x=10, y=10, width=120, height=32, callback=self._scramble, text="Scramble")
         self.main_gui.add_button(x=10, y=50, width=120, height=32, callback=self._solve, text="Solve")
         
