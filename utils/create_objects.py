@@ -63,14 +63,12 @@ def create_cubie(home_position: tuple[int, int, int]) -> Object3D:
         z_sticker_mesh.set_position([0, 0, (home_position[2] + home_position[2] * sticker_thickness)/2])           
         cubie.add(z_sticker_mesh)
 
-    cubie.add(Mesh(BoxGeometry(), SurfaceMaterial(property_dict={"baseColor": [0.0, 0.0, 0.0]})))
+    cubie.add(Mesh(BoxGeometry(), SurfaceMaterial(property_dict={"baseColor": (0.1, 0.1, 0.1)})))
     
     return cubie
     
-def create_gray_cubie(home_position: tuple[int, int, int]) -> Object3D:
+def create_monotone_cubie(home_position: tuple[int, int, int], color=(0.4, 0.4, 0.4)) -> Object3D:
     cubie: Object3D = Object3D()
-    
-    color = [0.4, 0.4, 0.4]
     
     sticker_thickness = 0.1
     
@@ -106,6 +104,6 @@ def create_gray_cubie(home_position: tuple[int, int, int]) -> Object3D:
         z_sticker_mesh.set_position([0, 0, (home_position[2] + home_position[2] * sticker_thickness)/2])           
         cubie.add(z_sticker_mesh)
 
-    cubie.add(Mesh(BoxGeometry(), SurfaceMaterial(property_dict={"baseColor": [0.0, 0.0, 0.0]})))
+    cubie.add(Mesh(BoxGeometry(), SurfaceMaterial(property_dict={"baseColor": (0.1, 0.1, 0.1)})))
     
     return cubie
