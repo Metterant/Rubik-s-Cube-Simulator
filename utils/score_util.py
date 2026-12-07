@@ -56,6 +56,9 @@ class ScoreUtil:
             case "pll":
                 M_avg = 54
                 T_avg = 85
+            case "jperm_challenge":
+                M_avg = 2000
+                T_avg = 6000
         
         final_score = (T_avg/time * 3_000) + (M_avg/turn_count * 8_000)
         
@@ -78,7 +81,7 @@ class ScoreUtil:
             
         defaults = {
             level: {"score": 0, "rank": "NA"}
-            for level in ("white_cross", "f2l", "oll", "pll")
+            for level in ("white_cross", "f2l", "oll", "pll", "jperm_challenge")
         }
         
         try:
