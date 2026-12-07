@@ -1,11 +1,15 @@
 import random
+from pathlib import Path
+import twophase.defs as twophase_defs
+
+twophase_defs.FOLDER = str(Path(__file__).resolve().parents[1] / "twophase")
+
 import twophase.solver as sv
 from copy import deepcopy
 from collections import deque
 
 from rubik.rubiks_cube import RubiksCube
 from rubik.orientation import Orientation
-
 
 def generate_scramble_sequence(length=20):
     possible_moves = set("RLUDFB")
