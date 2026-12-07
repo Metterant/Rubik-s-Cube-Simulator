@@ -5,7 +5,6 @@ from gui.button import Button
 from gui.dropdown_menu import DropdownMenu
 
 from overlays.gui_overlay import GUIOverlay
-from overlays.level_overlay import LevelOverlay
 
 class JPermChallengeOverlay(GUIOverlay):
     def __init__(self, screen_width, screen_height, on_see_manual: Callable) -> None:
@@ -22,8 +21,9 @@ class JPermChallengeOverlay(GUIOverlay):
         self.ja_perm_button = self.add_button(x=10, y=50, width=120, height=32, text="Ja Perm")
         self.jb_perm_button = self.add_button(x=10, y=10, width=120, height=32, text="Jb Perm")
         
-        self.dropdown_menu = DropdownMenu()
-        
+        self.note_label = Label(self.screen_width - 470, 10, text="Only J Perms and rotation moves allowed", font_size=24)
+        self.scene.add(self.note_label)
+                
         self.see_manual_button = self.add_button(
             self.screen_width - 30 - 10,
             self.screen_height - 30 - 10,
