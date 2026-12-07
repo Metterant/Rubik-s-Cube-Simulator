@@ -5,6 +5,7 @@ from typing import Callable
 from py3d.core.input import Input
 from py3d.core_ext.mesh import Mesh
 from py3d.geometry.rectangle import RectangleGeometry
+from py3d.material.material import Material
 from py3d.material.surface import SurfaceMaterial
 
 class EscapeOverlay(GUIOverlay):
@@ -16,6 +17,40 @@ class EscapeOverlay(GUIOverlay):
         on_back_to_menu: Callable[[], None] | None = None,
     ) -> None:
         super().__init__(screen_width, screen_height)
+
+        backdrop_material = Material(
+            vertex_shader_code="""
+                uniform mat4 projectionMatrix;
+                uniform mat4 viewMatrix;
+                uniform mat4 modelMatrix;
+                in vec3 vertexPosition;
+
+                void main() {
+                    gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(vertexPosition, 1.0);
+                }
+            """,
+            fragment_shader_code="""
+                uniform vec4 backgroundColor;
+                out vec4 fragColor;
+
+                void main() {
+                    fragColor = backgroundColor;
+                }
+            """,
+        )
+        backdrop_material.add_uniform("vec4", "backgroundColor", [0.0, 0.0, 0.0, 0.68])
+        backdrop_material.locate_uniforms()
+
+        backdrop = Mesh(
+            RectangleGeometry(
+                width=screen_width,
+                height=screen_height,
+                alignment=(0, 0),
+            ),
+            backdrop_material,
+        )
+        backdrop.set_position([0, 0, -0.9])
+        self.scene.add(backdrop)
 
         panel_width = min(440, screen_width - 32)
         panel_height = min(260, screen_height - 32)
