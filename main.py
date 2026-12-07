@@ -38,6 +38,7 @@ from levels.white_cross_level import WhiteCrossLevel
 from levels.first_two_layers_level import FirstTwoLayersLevel
 from levels.orientation_last_layer_level import OrientationLastLayerLevel
 from levels.permutation_last_layer_level import PermutationLastLayerLevel
+from levels.jperm_challenge_level import JPermChallengeLevel
 
 from rubik.rubiks_cube import RubiksCube
 from rubik.cubie_data import CubieData
@@ -80,6 +81,7 @@ class Game(Base):
                 "oll": self.load_orientation_last_layer_level,
                 "pll": self.load_permutation_last_layer_level,
                 "simulator": self.load_simulator_level,
+                "jperm_challenge": self.load_jperm_challenge_level,
             }
         ))
 
@@ -122,6 +124,14 @@ class Game(Base):
             self.input,
             self.renderer,
         ))
+            
+    def load_jperm_challenge_level(self):
+        self.load_screen(JPermChallengeLevel(
+            self.screen_width,
+            self.screen_height,
+            self.input,
+            self.renderer,
+        ))
 
     def quit_game(self):
         self._running = False
@@ -137,6 +147,8 @@ class Game(Base):
             self.load_permutation_last_layer_level()
         elif isinstance(self.screen, SimulatorLevel):
             self.load_simulator_level()
+        elif isinstance(self.screen, JPermChallengeLevel):
+            self.load_jperm_challenge_level()
 
     def update(self):
         if not self.screen:
