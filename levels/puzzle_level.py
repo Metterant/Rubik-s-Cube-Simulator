@@ -17,7 +17,7 @@ class PuzzleLevel(Level):
         super().start()
         
         # UI scene
-        self.main_gui = LevelOverlay(self.screen_width, self.screen_height, self._see_manual)
+        self.main_gui = LevelOverlay(self.screen_width, self.screen_height, self._see_manual) # type: ignore
         
         self.timer_lock = True
         
@@ -35,7 +35,7 @@ class PuzzleLevel(Level):
         if self.is_locked:
             return
         
-        self.turn_speed = 1.0
+        self.turn_speed = 3.0
         
         if self.inspection_countdown > 0:
             self.inspection_countdown -= delta
