@@ -446,12 +446,18 @@ class Level(Screen):
         the rubik's cube from getting turned until the turn_queue is empty.
         """
         
+        if self.is_scrambling or self.is_solving:
+            return
+        
         print("Scrambling")
         sequence = sequences.generate_scramble_sequence()
         self._feed_moves(sequence)
 
         print("Scramble sequence: ", sequence)
         
+        if self.is_scrambling or self.is_solving:
+            return
+
         self.is_scrambling = True
                 
     def _solve(self):
