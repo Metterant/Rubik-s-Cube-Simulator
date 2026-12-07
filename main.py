@@ -45,7 +45,7 @@ from rubik.cubie_data import CubieData
 class Game(Base):
     def initialize(self):
         print("Initializing program...")
-        self.screen_width = 1000
+        self.screen_width = 1280
         self.screen_height = 720
         
         self.renderer = Renderer(clear_color=(0.0, 0.8, 0.8))
@@ -147,4 +147,4 @@ class Game(Base):
         self.screen.render()
 
 if __name__ == "__main__":
-    Game(screen_size=[1000, 720]).run()
+    Game(screen_size=[1280, 720]).run()
