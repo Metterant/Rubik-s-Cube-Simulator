@@ -470,14 +470,17 @@ class Level(Screen):
         self.turn_speed = speed
         print(f"Set speed to x{speed}")
 
-    def _save_score(self):
-        # Data validation before saving        
-        if self.final_score > 0 and self.name in ("white_cross", "f2l", "oll", "pll"):
-            ScoreUtil.save_score(self.name, self.final_score)
+    def _see_manual(self):
+        self.manual_overlay.is_visible = True
 
     ############################
     # UTILS
     ############################
+    
+    def _save_score(self):
+        # Data validation before saving        
+        if self.final_score > 0 and self.name in ("white_cross", "f2l", "oll", "pll"):
+            ScoreUtil.save_score(self.name, self.final_score)
     
     def _format_mm_ss_ms(self, seconds: float) -> str:
         # Convert to total milliseconds and round to the nearest integer
