@@ -48,18 +48,20 @@ class MainMenuScreen(Screen):
             self._on_selects
         )
         self.level_select_overlay.is_visible = False
+        
+        self.use_postprocessor = False
 
     def update(self, delta):
         super().update(delta)
         
         if self.level_select_overlay.is_visible:
+            self.manual_overlay.is_visible = False
             self.level_select_overlay.handle_input(self.input)
         else:
             self.main_menu_overlay.handle_input(self.input)
 
     def render(self):
-        # Opt-out of vingette for this Screen
-        self.renderer.render(self.scene, self.camera)
+        super().render()
         
         self.renderer.render(
             self.main_menu_overlay.scene,
@@ -67,6 +69,15 @@ class MainMenuScreen(Screen):
             clear_color=False,
             clear_depth=True,
         )
+        
+        if self.manual_overlay.is_visible:
+            self.renderer.render(
+                scene=self.manual_overlay.scene,
+                camera=self.manual_overlay.camera,
+                clear_color=False,
+                clear_depth=True
+            ) 
+    
         
         if self.level_select_overlay.is_visible:
             self.renderer.render(
@@ -80,5 +91,4 @@ class MainMenuScreen(Screen):
         self.level_select_overlay.is_visible = True
     
     def _open_manual(self):
-        readme_path = Path(__file__).resolve().parent.parent / "README.md"
-        webbrowser.open(readme_path.as_uri())
+        self.manual_overlay.is_visible = True
