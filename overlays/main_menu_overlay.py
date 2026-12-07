@@ -36,7 +36,7 @@ class MainMenuOverlay(GUIOverlay):
 
         self.add_button(
             x=button_x,
-            y=center_y + 72,
+            y=center_y + 42,
             width=button_width,
             height=button_height,
             callback=self.play,
@@ -44,7 +44,7 @@ class MainMenuOverlay(GUIOverlay):
         )
         self.add_button(
             x=button_x,
-            y=center_y,
+            y=center_y-30,
             width=button_width,
             height=button_height,
             callback=self.see_manual,
@@ -52,7 +52,7 @@ class MainMenuOverlay(GUIOverlay):
         )
         self.add_button(
             x=button_x,
-            y=center_y - 72,
+            y=center_y - 102,
             width=button_width,
             height=button_height,
             callback=self.quit_game,
