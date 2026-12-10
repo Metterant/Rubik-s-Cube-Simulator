@@ -5,12 +5,14 @@ from screens.screen import Screen
 from screens.main_menu_screen import MainMenuScreen
 
 from levels.level import Level
+from levels.puzzle_level import PuzzleLevel
 from levels.simulator_level import SimulatorLevel
 from levels.white_cross_level import WhiteCrossLevel
 from levels.first_two_layers_level import FirstTwoLayersLevel
 from levels.orientation_last_layer_level import OrientationLastLayerLevel
 from levels.permutation_last_layer_level import PermutationLastLayerLevel
 from levels.jperm_challenge_level import JPermChallengeLevel
+from levels.replay_level import ReplayLevel
 
 class Game(Base):
     def initialize(self):
@@ -29,6 +31,7 @@ class Game(Base):
         
         if isinstance(self.screen, Level):
             self.screen.restart_callback = self.reload_screen
+            self.screen.watch_replay_callback = self.load_replay_level
             self.screen.back_to_main_menu_callback = self.load_main_screen
 
     def load_main_screen(self):
@@ -95,6 +98,17 @@ class Game(Base):
             self.input,
             self.renderer,
         ))
+    
+    def load_replay_level(self):
+        if isinstance(self.screen, PuzzleLevel):
+            self.load_screen(ReplayLevel(
+                self.screen_width,
+                self.screen_height,
+                self.input,
+                self.renderer,
+                self.screen.rubiks_scrambled_state,
+                self.screen.turn_stack,
+            ))
 
     def quit_game(self):
         self._running = False
