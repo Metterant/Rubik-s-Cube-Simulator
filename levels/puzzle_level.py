@@ -4,6 +4,8 @@ from py3d.core_ext.renderer import Renderer
 from overlays.level_overlay import LevelOverlay
 from utils.score_util import ScoreUtil
 
+from rubik.rubiks_cube import RubiksCube
+
 from .level import Level
 
 class PuzzleLevel(Level):
@@ -24,6 +26,10 @@ class PuzzleLevel(Level):
         self.turn_speed = 1.5
         self._scramble()
         self._feed_moves(moves=["z2"], clear=False)
+        self.rubiks_scrambled_state = RubiksCube()
+
+        for move, _ in self.turn_queue:
+            self.rubiks_scrambled_state.consume_move(move)
 
         # UI scene
         self.main_gui = LevelOverlay(self.screen_width, self.screen_height, self._see_manual) # type: ignore
@@ -48,7 +54,7 @@ class PuzzleLevel(Level):
         
     def update(self, delta):
         super().update(delta)
-        
+                
         if self.is_locked:
             return
         
@@ -70,6 +76,10 @@ class PuzzleLevel(Level):
             self.main_gui.inspection_label.set_visible(False)
             self.timer_lock = False
         elif self.timer_lock and self.has_turned:
+            # Clear the turn stack inserted by the scramble and insert the first turn from the user
+            self.turn_stack.clear()
+            self.turn_stack.append(self.curr_turn)
+            
             self.inspection_countdown = 0
             self.timer_lock = False
         if not self.timer_lock:
