@@ -80,7 +80,7 @@ class ScoreUtil:
             path = Path(path)
             
         defaults = {
-            level: {"score": 0, "rank": "NA"}
+            level: {"score": 0, "rank": "NA", "average_time": "NA"}
             for level in ("white_cross", "f2l", "oll", "pll", "jperm_challenge")
         }
         
@@ -105,7 +105,10 @@ class ScoreUtil:
                 score = default["score"]
             
             rank = "NA" if score == 0 else cls.get_tier_from_score(score) or "NA"
-            repaired[level] =  {"score": score, "rank": rank}
+
+            average_time = entry.get("average_time", "NA")
+            
+            repaired[level] =  {"score": score, "rank": rank, "average_time": average_time}
         
         # Restore the file if there is inconsistency
         if data != repaired:
@@ -127,15 +130,23 @@ class ScoreUtil:
         return repaired
     
     @classmethod
-    def save_score(cls, level, score):
+    def save_score(cls, level, score, time):
         scores = cls.ensure_scores_file()
         
         if level not in scores:
             raise ValueError(f"Unknown Level: {level}")
         
+        # avg_time = scores.get("average_time", "NA")
+        # if type(avg_time) != float:
+        #     avg_time = 
+        # else:
+        #     avg_time
+            
+        
         scores[level] = {
             "score": score,
-            "rank": cls.get_tier_from_score(score) or "NA"
+            "rank": cls.get_tier_from_score(score) or "NA",
+            "average_time": time,
         }
         
         path = Path(__file__).resolve().parents[1] / "data" / "scores.json"

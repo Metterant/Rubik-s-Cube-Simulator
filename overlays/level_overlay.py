@@ -11,8 +11,17 @@ class LevelOverlay(GUIOverlay):
         self.time_label = Label(20, self.screen_height - 50, "Time: 00:00:000", 30, color=(0xF7, 0xC1, 0xBB))
         self.inspection_label = Label(20, self.screen_height - 90, "Inspection Timer: 15.00", 30, color=(0, 0xFF, 0))
 
+        self.white_cross_time_label = Label(20, self.screen_height - 210, "White Cross: 0.00s", 24, color=(255, 255, 255))
+        self.f2l_time_label = Label(20, self.screen_height - 250, "F2L: 0.00s", 24, color=(255, 255, 255))
+        self.oll_time_label = Label(20, self.screen_height - 290, "OLL: 0.00s", 24, color=(255, 255, 255))
+        self.pll_time_label = Label(20, self.screen_height - 330, "PLL: 0.00s", 24, color=(255, 255, 255))
+
         self.scene.add(self.time_label)
         self.scene.add(self.inspection_label)
+        self.scene.add(self.white_cross_time_label)
+        self.scene.add(self.f2l_time_label)
+        self.scene.add(self.oll_time_label)
+        self.scene.add(self.pll_time_label)
         
         self.see_manual_button = self.add_button(
             self.screen_width - 30 - 10,

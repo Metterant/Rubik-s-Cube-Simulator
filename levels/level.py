@@ -33,10 +33,13 @@ class Level(Screen):
     
     def start(self):
         super().start()
+        
+        self.camera.set_position([0, 4, 7])
+        self.camera.look_at([0, 0, 0])
 
         # Values
         self.camera_z_range = [5, 14]
-        self.turn_duration = 0.25
+        self.turn_duration = 0.2
         self.turn_speed = 1.0
         self.mouse_rotate_multiplier = 0.005
         self.mouse_wheel_zoom_multiplier = 0.4
@@ -121,7 +124,7 @@ class Level(Screen):
         if not gui_consumed:
             self._check_input()
         
-        self.is_solved = self.check_is_solved()
+        self.is_solved = self.check_is_solved(self.name)
         if (self.can_complete 
                 and not self.is_locked 
                 and self.is_solved
@@ -196,17 +199,17 @@ class Level(Screen):
         if self.camera_z_range[0] <= curr_z + z_amount <= self.camera_z_range[1]:
             self.camera.translate(0, 0, z_amount)
             
-    def check_is_solved(self):
-        if self.name == "white_cross":
+    def check_is_solved(self, step):
+        if step == "white_cross":
             return self.rubiks_cube.is_solved("white_cross")
 
-        if self.name == "f2l":
+        if step == "f2l":
             return self.rubiks_cube.is_solved("f2l")
 
-        if self.name == "oll":
+        if step == "oll":
             return self.rubiks_cube.is_solved("oll")
         
-        if self.name == "pll":
+        if step == "pll":
             return self.rubiks_cube.is_solved("pll")
 
         return False
@@ -214,7 +217,7 @@ class Level(Screen):
     def _level_complete(self):
         self.turn_queue.clear()
         self.timer_lock = True
-        
+                
         self.final_score = ScoreUtil.calculate_final_score(self.time_elapsed, self.moves_turned, self.name)
         
         record = ScoreUtil.ensure_scores_file().get(self.name, {"score": 0, "rank": "NA"}).get("score", 0)
@@ -225,6 +228,12 @@ class Level(Screen):
             self._save_score()
         
         rank = ScoreUtil.get_tier_from_score(self.final_score) or "NA"
+
+        completed_times = {
+            key: getattr(self, key)
+            for key in ("white_cross_time", "f2l_time", "oll_time", "pll_time")
+            if hasattr(self, key)
+        }
         
         self.is_level_completed = True
         self.is_locked = True
@@ -236,6 +245,7 @@ class Level(Screen):
             score=self.final_score,
             rank=rank,
             is_new_record=is_new_record,
+            completed_times=completed_times,
             on_restart=lambda: self.restart_callback(),
             on_back_to_menu=lambda: self.back_to_main_menu_callback()
         )
@@ -500,9 +510,7 @@ class Level(Screen):
     ############################
     
     def _save_score(self):
-        # Data validation before saving        
-        if self.final_score > 0 and self.name in ("white_cross", "f2l", "oll", "pll"):
-            ScoreUtil.save_score(self.name, self.final_score)
+        pass
     
     def _format_mm_ss_ms(self, seconds: float) -> str:
         # Convert to total milliseconds and round to the nearest integer
