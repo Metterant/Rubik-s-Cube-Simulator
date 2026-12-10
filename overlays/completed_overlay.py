@@ -19,13 +19,14 @@ class CompletedOverlay(GUIOverlay):
         rank="NA",
         is_new_record=False,
         completed_times=dict(),
-        level="white_cross",
         on_restart: Callable[[], None] | None = None,
+        on_watch_replay: Callable[[], None] | None = None,
         on_back_to_menu: Callable[[], None] | None = None,
     ) -> None:
         super().__init__(screen_width, screen_height)
         self._on_restart = on_restart
         self._on_back_to_menu = on_back_to_menu
+        self._on_watch_replay = on_watch_replay
 
         backdrop_material = Material(
             vertex_shader_code="""
@@ -128,7 +129,7 @@ class CompletedOverlay(GUIOverlay):
             y=center_y - 147,
             width=button_width,
             height=button_height,
-            callback=lambda: None,
+            callback=self.watch_replay,
             text="Watch Level Replay",
         )
         self.add_button(
@@ -199,7 +200,7 @@ class CompletedOverlay(GUIOverlay):
             cumulative_time += step_time
             
             row_y = row_top - (index + 1) * row_height
-            
+
             values = (step_name, f"{step_time:.2f} s", f"{cumulative_time:.2f} s")
             
             for x, text in zip(columns, values):
@@ -227,3 +228,7 @@ class CompletedOverlay(GUIOverlay):
     def back_to_main_menu(self) -> None:
         if self._on_back_to_menu is not None:
             self._on_back_to_menu()
+
+    def watch_replay(self) -> None:
+        if self._on_watch_replay is not None:
+            self._on_watch_replay()
