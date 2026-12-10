@@ -87,6 +87,7 @@ class Level(Screen):
         
         # Callbacks
         self.restart_callback = lambda : None
+        self.watch_replay_callback = lambda : None
         self.back_to_main_menu_callback = lambda : None
 
         # UI
@@ -127,9 +128,9 @@ class Level(Screen):
         self.is_solved = self.check_is_solved(self.name)
         if (self.can_complete 
                 and not self.is_locked 
-                and self.is_solved
                 and not self.is_level_completed 
                 and not self.curr_turn
+                and self.is_solved
             ):
                 
             self._level_complete()
@@ -247,6 +248,7 @@ class Level(Screen):
             is_new_record=is_new_record,
             completed_times=completed_times,
             on_restart=lambda: self.restart_callback(),
+            on_watch_replay=lambda: self.watch_replay_callback(),
             on_back_to_menu=lambda: self.back_to_main_menu_callback()
         )
         self.escape_overlay.is_visible = False
@@ -300,7 +302,7 @@ class Level(Screen):
             if add_to_history:
                 self._push_stack(self.curr_turn)
 
-            if not self.is_locked: 
+            if not self.is_locked and self.curr_turn: 
                 self.has_turned = True
                 if self.curr_turn[0] not in ('x', 'y', 'z'): # Rotation move is not counted
                     self.moves_turned += 1
@@ -319,9 +321,13 @@ class Level(Screen):
         if not self.turn_stack:
             return ""
         
+        move = self.turn_stack.pop()
+        
+        return self._translate_undo_move_of(move)
+    
+    def _translate_undo_move_of(self, move):
         prime = False
         number_of_repeats = 1
-        move = self.turn_stack.pop()
         
         if len(move) > 1:
             if move[1] == "'": prime = True
