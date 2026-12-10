@@ -60,6 +60,8 @@ class ScoreUtil:
                 M_avg = 2000
                 T_avg = 6000
         
+        if time == 0: return 0
+        
         final_score = (T_avg/time * 3_000) + (M_avg/turn_count * 8_000)
         
         return int(final_score)
