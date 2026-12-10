@@ -108,6 +108,7 @@ class Game(Base):
                 self.renderer,
                 self.screen.rubiks_scrambled_state,
                 self.screen.turn_stack,
+                self.screen.name,
             ))
 
     def quit_game(self):
