@@ -44,8 +44,10 @@ class ReplayLevel(Level):
         self.name = old_name
     
     def _check_keyboard_input(self):
-        # Skip Keyboard input
-        pass
+        if self.input.is_key_down("left"):
+            self._on_previous()
+        elif self.input.is_key_down("right"):
+            self._on_next()
     
     def _on_next(self):
         if self.curr_index + 1 >= len(self.move_list):
